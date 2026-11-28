@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>高雄市議員開票</title>
+<style>
+/* 版面：上方摘要（開票進度＋各黨暫居席次），下方 15 個選舉區卡片並列；手機單欄、電腦多欄 */
+:root{
+  --bg:#edf0f3; --surface:#ffffff; --ink:#14202b; --muted:#566573; --line:#d8dfe6;
+  --live:#d9480f; --warn:#b45309; --badge-bg:#14202b; --badge-fg:#ffffff;
+  --kmt:#1d4fa3; --dpp:#1a8f3a; --tpp:#10999b; --npp:#c79400; --tsp:#a8432a; --ind:#7b8794; --oth:#7a4fb0;
+  --font:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;
+  --num:"SF Pro Display","Segoe UI","Roboto","Helvetica Neue",Arial,var(--font);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e141a; --surface:#172029; --ink:#e7edf2; --muted:#93a2b0; --line:#2a3743;
+    --live:#ff8a4c; --warn:#f0b35a; --badge-bg:#e7edf2; --badge-fg:#0e141a;
+    --kmt:#6c9ff2; --dpp:#4cc46f; --tpp:#3fd0d0; --npp:#f2c230; --tsp:#e58a6e; --ind:#9aa7b4; --oth:#b592ea;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e141a; --surface:#172029; --ink:#e7edf2; --muted:#93a2b0; --line:#2a3743;
+  --live:#ff8a4c; --warn:#f0b35a; --badge-bg:#e7edf2; --badge-fg:#0e141a;
+  --kmt:#6c9ff2; --dpp:#4cc46f; --tpp:#3fd0d0; --npp:#f2c230; --tsp:#e58a6e; --ind:#9aa7b4; --oth:#b592ea;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--font)}
+.wrap{max-width:1680px;margin:0 auto;padding:0 16px}
+h1{font-size:22px;line-height:1.25;margin:0;letter-spacing:.02em;text-wrap:balance}
+.intro{padding-top:18px;padding-bottom:12px}
+.intro p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+
+/* 置頂列 */
+.bar-top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar-top .wrap{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding-top:8px;padding-bottom:8px}
+.status{display:flex;align-items:center;gap:8px;font-size:13px;min-width:0;flex:1 1 260px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+.dot.live{background:var(--live);animation:pulse 2s ease-in-out infinite}
+.dot.err{background:var(--warn)}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.dot.live{animation:none}}
+.status b{font-weight:600}
+.status .when{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{display:flex;gap:8px;align-items:center}
+button{font:inherit;color:inherit}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:6px 11px;font-size:13px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--badge-bg);color:var(--badge-fg)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 11px;font-size:13px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--live);outline-offset:2px}
+.jump{display:flex;gap:6px;overflow-x:auto;flex:1 1 100%;padding-bottom:2px;scrollbar-width:none}
+.jump::-webkit-scrollbar{display:none}
+.jump button{flex:none;min-width:34px;height:30px;border:1px solid var(--line);background:var(--surface);border-radius:15px;font-size:13px;cursor:pointer;padding:0 9px}
+
+.notice{margin:12px 0 0;padding:10px 12px;border:1px solid var(--warn);border-left-width:4px;border-radius:8px;background:var(--surface);font-size:13px}
+.notice[hidden]{display:none}
+
+/* 摘要 */
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:14px 0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.panel h2{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 6px}
+.big{font-size:26px;font-weight:700;line-height:1.1}
+.big small{font-size:14px;font-weight:500;color:var(--muted)}
+.track{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}
+.track i{display:block;height:100%;background:var(--ink)}
+.stack{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line);margin-top:4px;gap:1px}
+.stack i{display:block;height:100%;background:var(--p)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;padding:0;list-style:none;font-size:13px}
+.legend li{display:flex;align-items:center;gap:5px}
+.sw{width:10px;height:10px;border-radius:2px;background:var(--p);flex:none}
+.hint{color:var(--muted);font-size:12px;margin:6px 0 0}
+
+/* 選舉區卡片 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;align-items:start;margin-bottom:18px}
+@media (max-width:380px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px 8px;scroll-margin-top:132px;min-width:0}
+.card header{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.card h3{margin:0;font-size:17px;line-height:1.3}
+.card h3 em{font-style:normal;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.seats{font-size:13px;color:var(--muted);white-space:nowrap;text-align:right}
+.seats b{color:var(--ink)}
+.areas{color:var(--muted);font-size:12.5px;margin:2px 0 0}
+.prog{display:flex;align-items:center;gap:8px;margin:8px 0 2px;font-size:12.5px;color:var(--muted)}
+.prog .track{flex:1;height:5px;margin:0}
+.prog.done{color:var(--ink);font-weight:600}
+.rows{list-style:none;margin:4px 0 0;padding:0}
+.row{display:grid;grid-template-columns:26px minmax(0,1fr) auto 3.4em;column-gap:10px;align-items:center;padding:7px 0 6px;border-top:1px solid var(--line)}
+.rank{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--muted);border:1px solid var(--line)}
+.row.in .rank{background:var(--badge-bg);color:var(--badge-fg);border-color:var(--badge-bg)}
+.who{min-width:0}
+.name{font-size:16px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.row:not(.in) .name{font-weight:500}
+.tag{display:inline-block;font-size:11px;font-weight:600;border-radius:4px;padding:0 5px;margin-left:5px;vertical-align:2px;border:1px solid currentColor;white-space:nowrap}
+.tag.q{color:var(--live)}
+.tag.ok{background:var(--badge-bg);color:var(--badge-fg);border-color:var(--badge-bg)}
+.meta{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted)}
+.votes{text-align:right;font-size:18px;font-weight:700;line-height:1.15}
+.row:not(.in) .votes{font-weight:500}
+.delta{display:block;font-size:11.5px;font-weight:600;color:var(--live)}
+.pct{text-align:right;font-size:13px;color:var(--muted)}
+.vbar{grid-column:1/-1;height:3px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:5px}
+.vbar i{display:block;height:100%;background:var(--p);transition:width .6s ease}
+@media (prefers-reduced-motion:reduce){.vbar i{transition:none}}
+.stale{color:var(--warn);font-size:12px;margin:6px 0 0}
+.empty{color:var(--muted);padding:40px 0;text-align:center}
+footer{color:var(--muted);font-size:12.5px;padding:0 0 28px;max-width:70ch}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap intro">
+  <h1>高雄市議員選舉開票</h1>
+  <p>115 年地方公職人員選舉，15 個選舉區並列。資料直接抓自中央選舉委員會計票資訊網站。</p>
+</div>
+
+<div class="bar-top">
+  <div class="wrap">
+    <div class="status" aria-live="polite">
+      <span class="dot" id="dot"></span>
+      <b id="st-main">載入中</b>
+      <span class="when" id="st-when"></span>
+    </div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="候選人排序">
+        <button type="button" id="sort-votes" aria-pressed="true">依得票</button>
+        <button type="button" id="sort-no" aria-pressed="false">依號次</button>
+      </div>
+      <button type="button" class="btn" id="reload">立即更新</button>
+    </div>
+    <nav class="jump" id="jump" aria-label="跳到選舉區"></nav>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="notice" id="notice" hidden></div>
+  <section class="summary" id="summary"></section>
+  <section class="grid" id="grid"><p class="empty">正在向中選會抓取資料</p></section>
+  <footer>
+    <p>票數是已完成計票的投開票所累計。黑底名次代表依目前票數落在應選名額內，已試算婦女保障名額，不是當選認定；正式結果以中選會公告為準。</p>
+    <p>來源：<a href="https://vote.cec.gov.tw/2026-local/zh-TW/indexM.html" rel="noopener">中央選舉委員會計票資訊查詢網站</a>。中選會每分鐘更新一次，本頁約每 90 秒重新抓取。</p>
+  </footer>
+</main>
+
+<script>
+window.__SNAPSHOT__ = {"source":"https://vote.cec.gov.tw/2026-local/zh-TW/indexM.html","fetchedAt":"2026-11-28T10:26:13.706Z","cecTime":"11/28 18:25","missing":0,"districts":[{"no":1,"kind":"area","areas":"旗山、美濃、六龜、甲仙、杉林、內門、茂林、桃源、那瑪夏","title":"高雄市 直轄市議員選舉 第1選舉區 候選人得票數","seats":3,"womenSeats":0,"done":55,"total":136,"updated":"11/28 18:24","candidates":[{"no":1,"name":"李振豪","gender":"男","votes":2899,"pct":"12.91","party":"中國國民黨","elected":false},{"no":2,"name":"林義迪","gender":"男","votes":5151,"pct":"22.94","party":"中國國民黨","elected":false},{"no":3,"name":"林慧欣","gender":"女","votes":5578,"pct":"24.84","party":"民主進步黨","elected":false},{"no":4,"name":"鍾炳光","gender":"男","votes":2669,"pct":"11.89","party":"無黨籍及未經政黨推薦","elected":false},{"no":5,"name":"林富寶","gender":"男","votes":6159,"pct":"27.43","party":"民主進步黨","elected":false}],"stale":false},{"no":2,"kind":"area","areas":"田寮、阿蓮、路竹、湖內、茄萣","title":"高雄市 直轄市議員選舉 第2選舉區 候選人得票數","seats":3,"womenSeats":0,"done":80,"total":135,"updated":"11/28 18:25","candidates":[{"no":1,"name":"李柏融","gender":"男","votes":411,"pct":"0.98","party":"無黨籍及未經政黨推薦","elected":false},{"no":2,"name":"李亞築","gender":"女","votes":13974,"pct":"33.39","party":"中國國民黨","elected":false},{"no":3,"name":"黃明太","gender":"男","votes":12309,"pct":"29.41","party":"民主進步黨","elected":false},{"no":4,"name":"陳琳潔","gender":"女","votes":11932,"pct":"28.51","party":"民主進步黨","elected":false},{"no":5,"name":"鄭東元","gender":"男","votes":3222,"pct":"7.70","party":"無黨籍及未經政黨推薦","elected":false}],"stale":false},{"no":3,"kind":"area","areas":"岡山、橋頭、燕巢、永安、彌陀、梓官","title":"高雄市 直轄市議員選舉 第3選舉區 候選人得票數","seats":5,"womenSeats":1,"done":61,"total":200,"updated":"11/28 18:25","candidates":[{"no":1,"name":"方信淵","gender":"男","votes":3015,"pct":"9.05","party":"中國國民黨","elected":false},{"no":2,"name":"張騏晟","gender":"男","votes":3903,"pct":"11.71","party":"無黨籍及未經政黨推薦","elected":false},{"no":3,"name":"宋立彬","gender":"男","votes":4867,"pct":"14.61","party":"中國國民黨","elected":false},{"no":4,"name":"蔣黃女","gender":"女","votes":943,"pct":"2.83","party":"無黨籍及未經政黨推薦","elected":false},{"no":5,"name":"黃秋媖","gender":"女","votes":5838,"pct":"17.52","party":"民主進步黨","elected":false},{"no":6,"name":"林志誠","gender":"男","votes":3864,"pct":"11.60","party":"民主進步黨","elected":false},{"no":7,"name":"黃韻涵","gender":"女","votes":5849,"pct":"17.55","party":"中國國民黨","elected":false},{"no":8,"name":"蔡秉璁","gender":"男","votes":5041,"pct":"15.13","party":"民主進步黨","elected":false}],"stale":false},{"no":4,"kind":"area","areas":"左營、楠梓","title":"高雄市 直轄市議員選舉 第4選舉區 候選人得票數","seats":9,"womenSeats":2,"done":70,"total":266,"updated":"11/28 18:24","candidates":[{"no":1,"name":"黃文志","gender":"男","votes":4687,"pct":"10.27","party":"民主進步黨","elected":false},{"no":2,"name":"李雅芬","gender":"女","votes":3428,"pct":"7.51","party":"中國國民黨","elected":false},{"no":3,"name":"白喬茵","gender":"女","votes":6226,"pct":"13.64","party":"中國國民黨","elected":false},{"no":4,"name":"柳淑芳","gender":"女","votes":240,"pct":"0.53","party":"無黨籍及未經政黨推薦","elected":false},{"no":5,"name":"李眉蓁","gender":"女","votes":4493,"pct":"9.84","party":"中國國民黨","elected":false},{"no":6,"name":"李雅慧","gender":"女","votes":3966,"pct":"8.69","party":"民主進步黨","elected":false},{"no":7,"name":"陳玫娟","gender":"女","votes":3155,"pct":"6.91","party":"中國國民黨","elected":false},{"no":8,"name":"張以理","gender":"男","votes":6311,"pct":"13.83","party":"民主進步黨","elected":false},{"no":9,"name":"陳冠宇","gender":"男","votes":4150,"pct":"9.09","party":"無黨籍及未經政黨推薦","elected":false},{"no":10,"name":"陳麗珍","gender":"女","votes":2858,"pct":"6.26","party":"中國國民黨","elected":false},{"no":11,"name":"薛兆基","gender":"男","votes":363,"pct":"0.80","party":"無黨籍及未經政黨推薦","elected":false},{"no":12,"name":"尹立","gender":"男","votes":5763,"pct":"12.63","party":"民主進步黨","elected":false}],"stale":false},{"no":5,"kind":"area","areas":"大樹、大社、仁武、鳥松","title":"高雄市 直轄市議員選舉 第5選舉區 候選人得票數","seats":5,"womenSeats":1,"done":50,"total":154,"updated":"11/28 18:25","candidates":[{"no":1,"name":"黃飛鳳","gender":"女","votes":5925,"pct":"17.08","party":"民主進步黨","elected":false},{"no":2,"name":"陳惠君","gender":"女","votes":1354,"pct":"3.90","party":"無黨籍及未經政黨推薦","elected":false},{"no":3,"name":"張勝富","gender":"男","votes":4996,"pct":"14.40","party":"民主進步黨","elected":false},{"no":4,"name":"江瑞鴻","gender":"男","votes":5103,"pct":"14.71","party":"民主進步黨","elected":false},{"no":5,"name":"邱俊憲","gender":"男","votes":5815,"pct":"16.76","party":"民主進步黨","elected":false},{"no":6,"name":"陳若翠","gender":"女","votes":6658,"pct":"19.19","party":"中國國民黨","elected":false},{"no":7,"name":"吳利成","gender":"男","votes":4839,"pct":"13.95","party":"中國國民黨","elected":false}],"stale":false},{"no":6,"kind":"area","areas":"鹽埕、鼓山、旗津","title":"高雄市 直轄市議員選舉 第6選舉區 候選人得票數","seats":4,"womenSeats":1,"done":71,"total":135,"updated":"11/28 18:25","candidates":[{"no":1,"name":"簡煥宗","gender":"男","votes":11245,"pct":"25.73","party":"民主進步黨","elected":false},{"no":2,"name":"李喬如","gender":"女","votes":13043,"pct":"29.84","party":"民主進步黨","elected":false},{"no":3,"name":"蔡金晏","gender":"男","votes":8833,"pct":"20.21","party":"中國國民黨","elected":false},{"no":4,"name":"陳美雅","gender":"女","votes":10590,"pct":"24.23","party":"中國國民黨","elected":false}],"stale":false},{"no":7,"kind":"area","areas":"三民","title":"高雄市 直轄市議員選舉 第7選舉區 候選人得票數","seats":8,"womenSeats":2,"done":50,"total":231,"updated":"11/28 18:25","candidates":[{"no":1,"name":"何權峰","gender":"男","votes":3545,"pct":"11.25","party":"民主進步黨","elected":false},{"no":2,"name":"童燕珍","gender":"女","votes":2207,"pct":"7.00","party":"中國國民黨","elected":false},{"no":3,"name":"林彥","gender":"男","votes":134,"pct":"0.43","party":"無黨籍及未經政黨推薦","elected":false},{"no":4,"name":"黃香菽","gender":"女","votes":4030,"pct":"12.78","party":"中國國民黨","elected":false},{"no":5,"name":"曾俊傑","gender":"男","votes":3078,"pct":"9.76","party":"無黨籍及未經政黨推薦","elected":false},{"no":6,"name":"張博洋","gender":"男","votes":3411,"pct":"10.82","party":"無黨籍及未經政黨推薦","elected":false},{"no":7,"name":"林于凱","gender":"男","votes":1953,"pct":"6.20","party":"台灣民眾黨","elected":false},{"no":8,"name":"康裕成","gender":"女","votes":4062,"pct":"12.89","party":"民主進步黨","elected":false},{"no":9,"name":"鄭孟洳","gender":"女","votes":4272,"pct":"13.55","party":"民主進步黨","elected":false},{"no":10,"name":"黃柏霖","gender":"男","votes":4096,"pct":"12.99","party":"中國國民黨","elected":false},{"no":11,"name":"余聖明","gender":"男","votes":32,"pct":"0.10","party":"無黨籍及未經政黨推薦","elected":false},{"no":12,"name":"黃淑美","gender":"女","votes":702,"pct":"2.23","party":"無黨籍及未經政黨推薦","elected":false}],"stale":false},{"no":8,"kind":"area","areas":"新興、前金、苓雅","title":"高雄市 直轄市議員選舉 第8選舉區 候選人得票數","seats":5,"womenSeats":1,"done":102,"total":216,"updated":"11/28 18:24","candidates":[{"no":1,"name":"黃舜杰","gender":"男","votes":297,"pct":"0.54","party":"無黨籍及未經政黨推薦","elected":false},{"no":2,"name":"黃裕庭","gender":"男","votes":5725,"pct":"10.35","party":"中國國民黨","elected":false},{"no":3,"name":"許采蓁","gender":"女","votes":11266,"pct":"20.36","party":"中國國民黨","elected":false},{"no":4,"name":"湯詠瑜","gender":"女","votes":9462,"pct":"17.10","party":"民主進步黨","elected":false},{"no":5,"name":"黃文益","gender":"男","votes":9105,"pct":"16.46","party":"民主進步黨","elected":false},{"no":6,"name":"黃鈺婷","gender":"女","votes":6274,"pct":"11.34","party":"中國國民黨","elected":false},{"no":7,"name":"陳雅敏","gender":"女","votes":1991,"pct":"3.60","party":"無黨籍及未經政黨推薦","elected":false},{"no":8,"name":"鄒約翰","gender":"男","votes":90,"pct":"0.16","party":"無黨籍及未經政黨推薦","elected":false},{"no":9,"name":"郭建盟","gender":"男","votes":11113,"pct":"20.09","party":"民主進步黨","elected":false}],"stale":false},{"no":9,"kind":"area","areas":"鳳山","title":"高雄市 直轄市議員選舉 第9選舉區 候選人得票數","seats":8,"womenSeats":2,"done":32,"total":236,"updated":"11/28 18:25","candidates":[{"no":1,"name":"林智鴻","gender":"男","votes":2492,"pct":"12.04","party":"民主進步黨","elected":false},{"no":2,"name":"張漢忠","gender":"男","votes":1626,"pct":"7.85","party":"民主進步黨","elected":false},{"no":3,"name":"鄭安秝","gender":"女","votes":2179,"pct":"10.52","party":"中國國民黨","elected":false},{"no":4,"name":"蘇致榮","gender":"男","votes":1750,"pct":"8.45","party":"民主進步黨","elected":false},{"no":5,"name":"陳慧文","gender":"女","votes":1952,"pct":"9.43","party":"民主進步黨","elected":false},{"no":6,"name":"劉德林","gender":"男","votes":1622,"pct":"7.83","party":"中國國民黨","elected":false},{"no":7,"name":"李雅靜","gender":"女","votes":2453,"pct":"11.85","party":"中國國民黨","elected":false},{"no":8,"name":"徐尚賢","gender":"男","votes":555,"pct":"2.68","party":"無黨籍及未經政黨推薦","elected":false},{"no":9,"name":"鍾易仲","gender":"男","votes":2902,"pct":"14.02","party":"中國國民黨","elected":false},{"no":10,"name":"鄧巧佩","gender":"女","votes":3175,"pct":"15.33","party":"民主進步黨","elected":false}],"stale":false},{"no":10,"kind":"area","areas":"前鎮、小港","title":"高雄市 直轄市議員選舉 第10選舉區 候選人得票數","seats":7,"womenSeats":1,"done":61,"total":239,"updated":"11/28 18:25","candidates":[{"no":1,"name":"李政憲","gender":"男","votes":125,"pct":"0.31","party":"司法改革黨","elected":false},{"no":2,"name":"湯茹婷","gender":"女","votes":3857,"pct":"9.72","party":"中國國民黨","elected":false},{"no":3,"name":"劉仙娥","gender":"女","votes":268,"pct":"0.68","party":"勞動黨","elected":false},{"no":4,"name":"蔡武宏","gender":"男","votes":3227,"pct":"8.13","party":"中國國民黨","elected":false},{"no":5,"name":"張藝璉","gender":"女","votes":161,"pct":"0.41","party":"無黨籍及未經政黨推薦","elected":false},{"no":6,"name":"于仙玲","gender":"女","votes":802,"pct":"2.02","party":"小民參政歐巴桑聯盟","elected":false},{"no":7,"name":"鄭光峰","gender":"男","votes":6063,"pct":"15.28","party":"民主進步黨","elected":false},{"no":8,"name":"陳麗娜","gender":"女","votes":5746,"pct":"14.48","party":"中國國民黨","elected":false},{"no":9,"name":"李順進","gender":"男","votes":3913,"pct":"9.86","party":"無黨籍及未經政黨推薦","elected":false},{"no":10,"name":"李紘毅","gender":"男","votes":194,"pct":"0.49","party":"無黨籍及未經政黨推薦","elected":false},{"no":11,"name":"吳銘賜","gender":"男","votes":4483,"pct":"11.30","party":"無黨籍及未經政黨推薦","elected":false},{"no":12,"name":"吳昱鋒","gender":"男","votes":3416,"pct":"8.61","party":"民主進步黨","elected":false},{"no":13,"name":"黃敬雅","gender":"女","votes":7434,"pct":"18.73","party":"民主進步黨","elected":false}],"stale":false},{"no":11,"kind":"area","areas":"林園、大寮","title":"高雄市 直轄市議員選舉 第11選舉區 候選人得票數","seats":4,"womenSeats":1,"done":43,"total":141,"updated":"11/28 18:25","candidates":[{"no":1,"name":"洪村銘","gender":"男","votes":3132,"pct":"11.99","party":"民主進步黨","elected":false},{"no":2,"name":"黃天煌","gender":"男","votes":3207,"pct":"12.28","party":"中國國民黨","elected":false},{"no":3,"name":"邱于軒","gender":"女","votes":4484,"pct":"17.17","party":"中國國民黨","elected":false},{"no":4,"name":"王耀裕","gender":"男","votes":4370,"pct":"16.73","party":"中國國民黨","elected":false},{"no":5,"name":"李雨庭","gender":"女","votes":4532,"pct":"17.35","party":"民主進步黨","elected":false},{"no":6,"name":"張耀中","gender":"男","votes":6393,"pct":"24.48","party":"民主進步黨","elected":false}],"stale":false},{"no":12,"kind":"plain","areas":"全市","title":"高雄市 直轄市議員選舉 第12選舉區(平地原住民) 候選人得票數","seats":1,"womenSeats":0,"done":679,"total":2089,"updated":"11/28 18:25","candidates":[{"no":1,"name":"巫振興","gender":"男","votes":646,"pct":"46.68","party":"民主進步黨","elected":false},{"no":2,"name":"宋紹銘","gender":"男","votes":308,"pct":"22.25","party":"中國國民黨","elected":false},{"no":3,"name":"王義雄","gender":"男","votes":430,"pct":"31.07","party":"中國國民黨","elected":false}],"stale":false},{"no":13,"kind":"mountain","areas":"左營、楠梓、三民、路竹、湖內、茄萣、永安、彌陀、梓官、旗山、甲仙、杉林、內門、那瑪夏","title":"高雄市 直轄市議員選舉 第13選舉區(山地原住民) 候選人得票數","seats":1,"womenSeats":0,"done":246,"total":736,"updated":"11/28 18:25","candidates":[{"no":1,"name":"陳幸富","gender":"男","votes":226,"pct":"51.95","party":"無黨籍及未經政黨推薦","elected":false},{"no":2,"name":"葛姵瑩","gender":"女","votes":209,"pct":"48.05","party":"中國國民黨","elected":false}],"stale":false},{"no":14,"kind":"mountain","areas":"鹽埕、鼓山、新興、前金、岡山、橋頭、燕巢、田寮、阿蓮、美濃、六龜、桃源","title":"高雄市 直轄市議員選舉 第14選舉區(山地原住民) 候選人得票數","seats":1,"womenSeats":0,"done":164,"total":414,"updated":"11/28 18:24","candidates":[{"no":1,"name":"洪英雄 Salizan．binkinuan","gender":"男","votes":126,"pct":"47.55","party":"中國國民黨","elected":false},{"no":2,"name":"林錫閔","gender":"男","votes":49,"pct":"18.49","party":"無黨籍及未經政黨推薦","elected":false},{"no":3,"name":"高忠德 Takiludun．Anu","gender":"男","votes":90,"pct":"33.96","party":"無黨籍及未經政黨推薦","elected":false}],"stale":false},{"no":15,"kind":"mountain","areas":"苓雅、前鎮、旗津、小港、鳳山、林園、大寮、大樹、大社、仁武、鳥松、茂林","title":"高雄市 直轄市議員選舉 第15選舉區(山地原住民) 候選人得票數","seats":1,"womenSeats":0,"done":265,"total":939,"updated":"11/28 18:24","candidates":[{"no":1,"name":"金禾雅","gender":"女","votes":282,"pct":"50.36","party":"無黨籍及未經政黨推薦","elected":false},{"no":2,"name":"陳奕蓁","gender":"女","votes":278,"pct":"49.64","party":"中國國民黨","elected":false}],"stale":false}]};
+</script>
+<script>
+(function () {
+  var POLL = 90, RETRY = 30;
+  var REPO = 'o92o-lo/kaohsiung-council-2026';
+  function getJSON(url, opts) {
+    return fetch(url, opts).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
+  // 先用 GitHub API（未變動時回 304，不吃額度），失敗再用 raw（最多延遲 5 分鐘）
+  function getData() {
+    return getJSON('https://api.github.com/repos/' + REPO + '/contents/data.json?ref=data',
+      { cache: 'no-cache', headers: { Accept: 'application/vnd.github.raw+json' } })
+      .catch(function () { return getJSON('https://raw.githubusercontent.com/' + REPO + '/data/data.json?t=' + Date.now(), { cache: 'no-store' }); });
+  }
+  var S = { data: null, deltas: {}, sort: 'votes', left: 0, live: false, snapshot: false, timer: null, busy: false };
+
+  var PARTY = {
+    '中國國民黨': ['國民黨', 'kmt'], '民主進步黨': ['民進黨', 'dpp'], '台灣民眾黨': ['民眾黨', 'tpp'],
+    '時代力量': ['時代力量', 'npp'], '台灣基進': ['台灣基進', 'tsp'], '無黨籍及未經政黨推薦': ['無黨籍', 'ind']
+  };
+  function party(p) { var x = PARTY[p]; return x ? { name: x[0], key: x[1] } : { name: p || '未註明', key: 'oth' }; }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmt(n) { return Number(n || 0).toLocaleString('en-US'); }
+  function byVotes(a, b) { return b.votes - a.votes || a.no - b.no; }
+  function byNo(a, b) { return a.no - b.no; }
+  function isF(c) { return c.gender === '女'; }
+
+  // 依目前票數試算落在應選名額內的人（含婦女保障名額）
+  function zone(d) {
+    var res = {}, c = d.candidates.slice().sort(byVotes), i, total = 0;
+    for (i = 0; i < c.length; i++) total += c[i].votes;
+    var official = c.filter(function (x) { return x.elected; });
+    if (official.length) { official.forEach(function (x) { res[x.no] = 'official'; }); return res; }
+    if (!total) return res;
+    var n = Math.min(d.seats, c.length), win = c.slice(0, n), rest = c.slice(n).filter(isF);
+    var need = (d.womenSeats || 0) - win.filter(isF).length, quota = {};
+    while (need > 0 && rest.length) {
+      var idx = -1;
+      for (i = win.length - 1; i >= 0; i--) { if (!isF(win[i])) { idx = i; break; } }
+      if (idx < 0) break;
+      win.splice(idx, 1);
+      var w = rest.shift(); quota[w.no] = 1; win.push(w); need--;
+    }
+    win.forEach(function (x) { res[x.no] = quota[x.no] ? 'quota' : 'in'; });
+    return res;
+  }
+
+  function hhmmss(iso) {
+    var t = new Date(iso); if (isNaN(t)) return '';
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return p(t.getHours()) + ':' + p(t.getMinutes()) + ':' + p(t.getSeconds());
+  }
+
+  function renderSummary(data) {
+    var done = 0, total = 0, seats = 0, tally = {}, order = [], led = 0;
+    data.districts.forEach(function (d) {
+      if (d.kind === 'area') { done += d.done; total += d.total; }
+      seats += d.seats;
+      var z = zone(d);
+      d.candidates.forEach(function (c) {
+        if (!z[c.no]) return;
+        var p = party(c.party); led++;
+        if (!tally[p.name]) { tally[p.name] = { n: 0, key: p.key }; order.push(p.name); }
+        tally[p.name].n++;
+      });
+    });
+    order.sort(function (a, b) { return tally[b].n - tally[a].n; });
+    var pct = total ? (done / total * 100) : 0;
+    var h = '<div class="panel"><h2>全市開票進度</h2>' +
+      '<div class="big num">' + pct.toFixed(1) + '%<small>　' + fmt(done) + ' / ' + fmt(total) + ' 投開票所</small></div>' +
+      '<div class="track"><i style="width:' + pct.toFixed(2) + '%"></i></div>' +
+      '<p class="hint">以第 1 至 11 選舉區的投開票所合計</p></div>';
+    h += '<div class="panel"><h2>目前票數落在應選名額內的人數（共 ' + seats + ' 席）</h2>';
+    if (led) {
+      h += '<div class="stack">' + order.map(function (k) {
+        return '<i style="--p:var(--' + tally[k].key + ');width:' + (tally[k].n / seats * 100).toFixed(2) + '%" title="' + esc(k) + ' ' + tally[k].n + '"></i>';
+      }).join('') + '</div><ul class="legend">' + order.map(function (k) {
+        return '<li><span class="sw" style="--p:var(--' + tally[k].key + ')"></span>' + esc(k) + ' <b class="num">' + tally[k].n + '</b></li>';
+      }).join('') + '</ul><p class="hint">開票中的暫時排名，不是當選席次</p>';
+    } else {
+      h += '<p class="hint">尚無票數</p>';
+    }
+    h += '</div>';
+    $('summary').innerHTML = h;
+  }
+
+  function renderCard(d) {
+    var z = zone(d), ranked = d.candidates.slice().sort(byVotes), rank = {}, max = 0;
+    ranked.forEach(function (c, i) { rank[c.no] = i + 1; if (c.votes > max) max = c.votes; });
+    var list = d.candidates.slice().sort(S.sort === 'no' ? byNo : byVotes);
+    var pct = d.total ? d.done / d.total * 100 : 0, complete = d.total > 0 && d.done >= d.total;
+    var kind = d.kind === 'plain' ? '<em>平地原住民</em>' : d.kind === 'mountain' ? '<em>山地原住民</em>' : '';
+    var h = '<article class="card" id="d' + d.no + '"><header><h3>第 ' + d.no + ' 選舉區' + kind + '</h3>' +
+      '<div class="seats">應選 <b class="num">' + d.seats + '</b> 席' + (d.womenSeats ? '<br>婦女保障 <b class="num">' + d.womenSeats + '</b>' : '') + '</div></header>' +
+      '<p class="areas">' + esc(d.areas) + '</p>' +
+      '<div class="prog' + (complete ? ' done' : '') + '"><div class="track"><i style="width:' + pct.toFixed(2) + '%"></i></div>' +
+      '<span class="num">' + (complete ? '開票完成 ' : '已開 ') + fmt(d.done) + '/' + fmt(d.total) + ' 所</span></div><ol class="rows">';
+    list.forEach(function (c) {
+      var p = party(c.party), st = z[c.no], dl = S.deltas[d.no + '-' + c.no];
+      var tag = st === 'quota' ? '<span class="tag q">婦女保障</span>' : st === 'official' ? '<span class="tag ok">當選</span>' : '';
+      var f = d.womenSeats && isF(c) && st !== 'quota' ? ' · 女' : '';
+      h += '<li class="row' + (st ? ' in' : '') + '" style="--p:var(--' + p.key + ')">' +
+        '<span class="rank num" title="目前得票名次">' + rank[c.no] + '</span>' +
+        '<div class="who"><div class="name">' + esc(c.name) + tag + '</div>' +
+        '<div class="meta"><span class="sw"></span>' + esc(p.name) + ' · ' + c.no + ' 號' + f + '</div></div>' +
+        '<div class="votes num">' + fmt(c.votes) + (dl ? '<span class="delta">+' + fmt(dl) + '</span>' : '') + '</div>' +
+        '<div class="pct num">' + esc(c.pct) + '%</div>' +
+        '<div class="vbar"><i style="width:' + (max ? (c.votes / max * 100).toFixed(2) : 0) + '%"></i></div></li>';
+    });
+    h += '</ol>';
+    if (d.stale) h += '<p class="stale">這一區本次抓取失敗，顯示的是上一筆成功資料' + (d.updated ? '（' + esc(d.updated) + '）' : '') + '</p>';
+    return h + '</article>';
+  }
+
+  function render() {
+    var data = S.data; if (!data) return;
+    renderSummary(data);
+    $('grid').innerHTML = data.districts.map(renderCard).join('');
+    if (!$('jump').childNodes.length) {
+      $('jump').innerHTML = data.districts.map(function (d) {
+        return '<button type="button" data-d="' + d.no + '">' + d.no + ' 區</button>';
+      }).join('');
+    }
+  }
+
+  function setStatus() {
+    var d = S.data, dot = $('dot'), main = $('st-main'), when = $('st-when');
+    dot.className = 'dot' + (S.live ? ' live' : S.data ? ' err' : '');
+    if (S.snapshot) { main.textContent = '靜態快照'; }
+    else if (S.busy) { main.textContent = '更新中'; }
+    else if (S.live) { main.textContent = S.left + ' 秒後更新'; }
+    else { main.textContent = d ? '連線中斷，' + S.left + ' 秒後重試' : '連線失敗，' + S.left + ' 秒後重試'; }
+    when.textContent = d ? '中選會資料 ' + (d.cecTime || '') + ' · 抓取於 ' + hhmmss(d.fetchedAt) : '';
+  }
+
+  function accept(data) {
+    if (!data || !data.districts || !data.districts.length) throw new Error('empty');
+    var prev = S.data;
+    if (prev && prev.fetchedAt !== data.fetchedAt) {
+      var old = {}, deltas = {}, changed = false;
+      prev.districts.forEach(function (d) { d.candidates.forEach(function (c) { old[d.no + '-' + c.no] = c.votes; }); });
+      data.districts.forEach(function (d) {
+        d.candidates.forEach(function (c) {
+          var k = d.no + '-' + c.no;
+          if (k in old && c.votes > old[k]) { deltas[k] = c.votes - old[k]; changed = true; }
+        });
+      });
+      if (changed) S.deltas = deltas;
+    }
+    S.data = data; render();
+  }
+
+  function load() {
+    if (S.busy || S.snapshot) return;
+    S.busy = true; setStatus();
+    getData().then(function (data) {
+      accept(data); S.live = true; S.left = POLL;
+      var bad = data.districts.filter(function (d) { return d.stale; }).length;
+      note(bad ? '有 ' + bad + ' 個選舉區本次沒抓到新資料，暫時顯示上一筆。' : '');
+    }).catch(function () {
+      S.live = false; S.left = RETRY;
+    }).then(function () { S.busy = false; setStatus(); });
+  }
+
+  function note(msg) { var n = $('notice'); n.textContent = msg; n.hidden = !msg; }
+
+  $('sort-votes').onclick = function () { setSort('votes'); };
+  $('sort-no').onclick = function () { setSort('no'); };
+  function setSort(s) {
+    S.sort = s;
+    $('sort-votes').setAttribute('aria-pressed', String(s === 'votes'));
+    $('sort-no').setAttribute('aria-pressed', String(s === 'no'));
+    render();
+  }
+  $('reload').onclick = load;
+  $('jump').onclick = function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-d]') : null; if (!b) return;
+    var el = $('d' + b.getAttribute('data-d')); if (!el) return;
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+  };
+
+  var lastTick = Date.now();
+  setInterval(function () {
+    if (S.snapshot) return;
+    var now = Date.now(), gone = Math.max(1, Math.round((now - lastTick) / 1000)); lastTick = now;
+    if (S.busy) return;
+    S.left -= gone;
+    if (S.left <= 0) { load(); } else { setStatus(); }
+  }, 1000);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && !S.snapshot && S.data && Date.now() - new Date(S.data.fetchedAt).getTime() > POLL * 1000) load();
+  });
+
+  if (window.__SNAPSHOT__) { try { accept(window.__SNAPSHOT__); } catch (e) {} }
+  load();
+})();
+</script>
+</body>
+</html>
