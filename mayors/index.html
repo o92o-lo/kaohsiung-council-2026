@@ -126,7 +126,7 @@ footer a{color:inherit}
   <section class="summary" id="summary"></section>
   <section class="grid" id="grid"><p class="hint" style="padding:30px">正在載入資料</p></section>
   <footer>
-    <p>票數為已完成計票的投開票所累計。「領先」是依目前票數，不是當選認定；正式結果以中選會公告為準。「易主」表示目前領先者的政黨與 2022 當選人的政黨不同。</p>
+    <p>票數為已完成計票的投開票所累計。「領先」是依目前票數，不是當選認定；正式結果以中選會公告為準。「易主」表示目前領先者是不同的人、而且政黨也和 2022 當選人不同；同一人換了推薦政黨算「連任中」。</p>
     <p>來源：<a href="https://vote.cec.gov.tw/2026-local/zh-TW/indexM.html" rel="noopener">中選會計票資訊網站</a>（2026）、<a href="https://db.cec.gov.tw/" rel="noopener">中選會選舉資料庫</a>（2022，嘉義市為 2022 年 12 月重行選舉）。本頁約每 90 秒重新抓取。</p>
   </footer>
 </main>
@@ -158,8 +158,8 @@ window.__SNAPSHOT__ = {"source":"https://vote.cec.gov.tw/2026-local/zh-TW/indexM
     var lead = c[0], second = c[1], has = total > 0;
     var margin = has && second ? pc(lead.votes - second.votes, total) : 0;
     var lp = party(lead.party), wp = party(r.y22.winParty);
-    var flip = has && lp.key !== wp.key;
     var same = has && lead.name === r.y22.win;
+    var flip = has && !same && lp.key !== wp.key;
     return { c: c, total: total, lead: lead, second: second, has: has, margin: margin, lp: lp, wp: wp, flip: flip, same: same, prog: pc(r.done, r.stations) };
   }
 
