@@ -186,11 +186,12 @@ window.__SNAPSHOT__ = {"source":"https://vote.cec.gov.tw/2026-local/zh-TW/indexM
     if (none) return '<div class="split none"></div>';
     return '<div class="split"><i class="kb" style="width:' + k.toFixed(2) + '%"></i><i class="db" style="width:' + d.toFixed(2) + '%"></i></div>';
   }
-  // 粗條裡標得票數
+  // 粗條裡標得票數與得票率
   function stack(x, a) {
+    function lb(n, p) { return p >= 12 ? '<span>' + fmt(n) + ' · ' + f1(p) + '%</span>' : ''; }
     var top = x.has && a
-      ? '<div class="split lab"><i class="kb" style="width:' + x.k.toFixed(2) + '%">' + (x.k >= 12 ? '<span>' + fmt(a.blue) + '</span>' : '') + '</i>' +
-        '<i class="db" style="width:' + x.d.toFixed(2) + '%">' + (x.d >= 12 ? '<span>' + fmt(a.green) + '</span>' : '') + '</i></div>'
+      ? '<div class="split lab"><i class="kb" style="width:' + x.k.toFixed(2) + '%">' + lb(a.blue, x.k) + '</i>' +
+        '<i class="db" style="width:' + x.d.toFixed(2) + '%">' + lb(a.green, x.d) + '</i></div>'
       : split(0, 0, true);
     return '<div class="mid">' + top + split(x.k0, x.d0).replace('class="split"', 'class="split old"') + '</div>';
   }
