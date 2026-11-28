@@ -68,22 +68,33 @@ button:focus-visible{outline:2px solid var(--live);outline-offset:2px}
 .duel .vs{font-size:12px;color:var(--muted);padding-bottom:6px}
 .k{color:var(--kmt)} .d{color:var(--dpp)}
 
-/* 對比條：上 2026、下 2022，左藍右綠，中間淺色是其他候選人 */
-.split{display:flex;height:12px;border-radius:3px;overflow:hidden;background:var(--oth)}
+/* 對比條：左 2022、右 2026；每條左藍右綠，中間淺色是其他候選人，細線＝50% */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.yr{font-size:10.5px;color:var(--muted);line-height:1;margin-bottom:3px}
+.split{position:relative;display:flex;height:12px;border-radius:3px;overflow:hidden;background:var(--oth)}
 .split i{display:block;height:100%}
 .split .kb{background:var(--kmt)} .split .db{background:var(--dpp);margin-left:auto}
-.split.old{height:6px;opacity:.55;margin-top:3px}
-.mid{position:relative}
-.mid:after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink);opacity:.45}
+.split:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--surface);opacity:.9}
+.split.none{background:repeating-linear-gradient(135deg,var(--line) 0 4px,transparent 4px 8px)}
 
 .list{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:18px;overflow:hidden}
-.lhead,.row{display:grid;grid-template-columns:5.2em minmax(140px,1fr) 7.6em 7.6em 7.4em;column-gap:12px;align-items:center;padding:9px 14px}
-.lhead{font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:0}
+.lhead,.row,.li{display:grid;grid-template-columns:6.2em minmax(180px,1fr) 7.6em 7.6em 7.4em;column-gap:12px;align-items:center;padding:9px 14px}
+.lhead{font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--surface)}
 .lhead span:nth-child(n+3){text-align:right}
-.row{border-top:1px solid var(--line)}
-.row:first-of-type{border-top:0}
+.row{width:100%;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer}
+.row:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.list > .row:first-of-type{border-top:0}
 .nm{font-weight:600;font-size:15.5px;line-height:1.25}
 .nm small{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
+.nm .chev{display:inline-block;width:1em;color:var(--muted);font-size:11px;transition:transform .15s}
+.row[aria-expanded="true"] .chev{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.nm .chev{transition:none}}
+.lis{background:color-mix(in srgb,var(--ink) 3%,var(--surface));border-top:1px solid var(--line);padding:4px 0 8px}
+.lis .note{font-size:12px;color:var(--muted);padding:6px 14px 4px 14px;margin:0}
+.li{padding-top:5px;padding-bottom:5px}
+.li .nm{font-size:13.5px;font-weight:500;padding-left:1em}
+.li .split{height:8px}
+.li .pct{font-size:13px}
 .pct{text-align:right;font-size:15px;font-weight:700;line-height:1.2}
 .pct small{display:block;font-size:11.5px;font-weight:500;color:var(--muted);white-space:nowrap}
 .sw{text-align:right;font-size:14px;font-weight:700;line-height:1.2}
@@ -91,9 +102,9 @@ button:focus-visible{outline:2px solid var(--live);outline-offset:2px}
 .stale{color:var(--warn)}
 @media (max-width:640px){
   .lhead{display:none}
-  .row{grid-template-columns:4.6em 1fr 1fr 1fr;row-gap:6px}
-  .row .mid{grid-column:2/-1;grid-row:1}
-  .row .nm{grid-row:1/3}
+  .row,.li{grid-template-columns:5.4em 1fr 1fr 1fr;row-gap:6px}
+  .row .pair,.li .pair{grid-column:2/-1;grid-row:1}
+  .row .nm,.li .nm{grid-row:1/3}
 }
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 10px;font-size:12.5px;color:var(--muted)}
 .legend span{display:flex;align-items:center;gap:5px}
@@ -138,12 +149,12 @@ footer a{color:inherit}
 </main>
 
 <script>
-window.__SNAPSHOT__ = {"source":"https://vote.cec.gov.tw/2026-local/zh-TW/indexM.html","fetchedAt":"2026-11-28T10:54:09.293Z","cecTime":"11/28 18:53","missing":0,"names":{"blue":"柯志恩","green":"賴瑞隆","blue22":"柯志恩","green22":"陳其邁"},"city":{"done":1235,"stations":2089,"blue":361793,"green":425230,"total":797487,"b22":529607,"g22":766147,"t22":1318733},"areas":[{"code":1,"name":"鹽埕區","done":22,"stations":23,"blue":5150,"green":6889,"total":12191,"b22":4595,"g22":7579,"t22":12374,"stale":false},{"code":2,"name":"鼓山區","done":55,"stations":92,"blue":18919,"green":21212,"total":40564,"b22":26478,"g22":33845,"t22":61253,"stale":false},{"code":3,"name":"左營區","done":61,"stations":126,"blue":23126,"green":21811,"total":45369,"b22":40679,"g22":42697,"t22":84584,"stale":false},{"code":4,"name":"楠梓區","done":86,"stations":140,"blue":27416,"green":31651,"total":59842,"b22":35384,"g22":48703,"t22":85470,"stale":false},{"code":5,"name":"三民區","done":109,"stations":231,"blue":34140,"green":42287,"total":77357,"b22":61026,"g22":90972,"t22":154505,"stale":false},{"code":6,"name":"新興區","done":41,"stations":44,"blue":11203,"green":12981,"total":24455,"b22":10082,"g22":13437,"t22":23912,"stale":false},{"code":7,"name":"前金區","done":17,"stations":26,"blue":4183,"green":4817,"total":9105,"b22":5630,"g22":7539,"t22":13402,"stale":false},{"code":8,"name":"苓雅區","done":114,"stations":146,"blue":30546,"green":34117,"total":65371,"b22":34352,"g22":44598,"t22":80232,"stale":false},{"code":9,"name":"前鎮區","done":92,"stations":140,"blue":27302,"green":34100,"total":62171,"b22":35053,"g22":53302,"t22":89906,"stale":false},{"code":10,"name":"旗津區","done":19,"stations":20,"blue":4597,"green":7158,"total":11901,"b22":4245,"g22":9064,"t22":13616,"stale":false},{"code":11,"name":"小港區","done":53,"stations":99,"blue":17920,"green":23253,"total":41714,"b22":27873,"g22":44972,"t22":74188,"stale":false},{"code":12,"name":"鳳山區","done":84,"stations":236,"blue":28032,"green":30959,"total":59766,"b22":69606,"g22":92382,"t22":164687,"stale":false},{"code":13,"name":"林園區","done":41,"stations":51,"blue":11449,"green":16257,"total":28143,"b22":11964,"g22":22604,"t22":35214,"stale":false},{"code":14,"name":"大寮區","done":40,"stations":90,"blue":11014,"green":13287,"total":24656,"b22":21475,"g22":34207,"t22":56743,"stale":false},{"code":15,"name":"大樹區","done":24,"stations":33,"blue":6601,"green":9047,"total":15899,"b22":6896,"g22":13403,"t22":20679,"stale":false},{"code":16,"name":"大社區","done":23,"stations":29,"blue":5976,"green":8510,"total":14698,"b22":5512,"g22":10859,"t22":16647,"stale":false},{"code":17,"name":"仁武區","done":28,"stations":60,"blue":10398,"green":13404,"total":24099,"b22":16074,"g22":27294,"t22":44070,"stale":false},{"code":18,"name":"鳥松區","done":23,"stations":32,"blue":7660,"green":8969,"total":16837,"b22":8713,"g22":13157,"t22":22214,"stale":false},{"code":19,"name":"岡山區","done":26,"stations":74,"blue":7390,"green":8193,"total":15798,"b22":20055,"g22":27209,"t22":48146,"stale":false},{"code":20,"name":"橋頭區","done":17,"stations":38,"blue":3659,"green":5717,"total":9546,"b22":6917,"g22":14282,"t22":21603,"stale":false},{"code":21,"name":"燕巢區","done":16,"stations":25,"blue":4154,"green":5268,"total":9562,"b22":5545,"g22":9264,"t22":15105,"stale":false},{"code":22,"name":"田寮區","done":12,"stations":12,"blue":1820,"green":1946,"total":3814,"b22":1436,"g22":2695,"t22":4219,"stale":false},{"code":23,"name":"阿蓮區","done":24,"stations":25,"blue":5900,"green":7772,"total":13879,"b22":4454,"g22":8844,"t22":13568,"stale":false},{"code":24,"name":"路竹區","done":41,"stations":44,"blue":11660,"green":13002,"total":25089,"b22":9981,"g22":15154,"t22":25822,"stale":false},{"code":25,"name":"湖內區","done":24,"stations":27,"blue":6360,"green":7847,"total":14446,"b22":5298,"g22":9111,"t22":14724,"stale":false},{"code":26,"name":"茄萣區","done":27,"stations":27,"blue":7318,"green":8203,"total":15737,"b22":5162,"g22":8698,"t22":14182,"stale":false},{"code":27,"name":"永安區","done":13,"stations":14,"blue":3281,"green":3765,"total":7159,"b22":3029,"g22":4903,"t22":8125,"stale":false},{"code":28,"name":"彌陀區","done":18,"stations":18,"blue":5405,"green":5740,"total":11335,"b22":4252,"g22":6485,"t22":10969,"stale":false},{"code":29,"name":"梓官區","done":16,"stations":31,"blue":4084,"green":5733,"total":9956,"b22":6321,"g22":12398,"t22":19078,"stale":false},{"code":30,"name":"旗山區","done":19,"stations":35,"blue":4069,"green":4589,"total":8799,"b22":7426,"g22":11208,"t22":18987,"stale":false},{"code":31,"name":"美濃區","done":21,"stations":35,"blue":6758,"green":4626,"total":11555,"b22":10322,"g22":10094,"t22":20839,"stale":false},{"code":32,"name":"六龜區","done":11,"stations":12,"blue":2817,"green":2723,"total":5663,"b22":2649,"g22":3523,"t22":6334,"stale":false},{"code":33,"name":"甲仙區","done":7,"stations":8,"blue":1460,"green":1042,"total":2532,"b22":1476,"g22":1472,"t22":3004,"stale":false},{"code":34,"name":"杉林區","done":10,"stations":12,"blue":2279,"green":2088,"total":4456,"b22":2641,"g22":3190,"t22":5998,"stale":false},{"code":35,"name":"內門區","done":17,"stations":19,"blue":3256,"green":3330,"total":6748,"b22":3362,"g22":4730,"t22":8279,"stale":false},{"code":36,"name":"茂林區","done":0,"stations":3,"blue":0,"green":0,"total":0,"b22":860,"g22":529,"t22":1412,"stale":false},{"code":37,"name":"桃源區","done":1,"stations":8,"blue":130,"green":45,"total":181,"b22":1651,"g22":934,"t22":2655,"stale":false},{"code":38,"name":"那瑪夏區","done":1,"stations":4,"blue":189,"green":173,"total":369,"b22":1133,"g22":810,"t22":1988,"stale":false}]};
+window.__SNAPSHOT__ = {"source":"https://vote.cec.gov.tw/2026-local/zh-TW/indexM.html","fetchedAt":"2026-11-28T11:04:48.615Z","cecTime":"11/28 19:04","missing":0,"names":{"blue":"柯志恩","green":"賴瑞隆","blue22":"柯志恩","green22":"陳其邁"},"city":{"done":1436,"stations":2089,"blue":429026,"green":503522,"total":944995,"b22":529607,"g22":766147,"t22":1318733},"areas":[{"code":1,"name":"鹽埕區","done":23,"stations":23,"blue":5422,"green":7258,"total":12840,"b22":4595,"g22":7579,"t22":12374,"stale":false},{"code":2,"name":"鼓山區","done":61,"stations":92,"blue":21354,"green":23649,"total":45487,"b22":26478,"g22":33845,"t22":61253,"stale":false},{"code":3,"name":"左營區","done":73,"stations":126,"blue":28214,"green":26945,"total":55706,"b22":40679,"g22":42697,"t22":84584,"stale":false},{"code":4,"name":"楠梓區","done":101,"stations":140,"blue":32866,"green":37544,"total":71317,"b22":35384,"g22":48703,"t22":85470,"stale":false},{"code":5,"name":"三民區","done":123,"stations":231,"blue":38896,"green":48790,"total":88747,"b22":61026,"g22":90972,"t22":154505,"stale":false},{"code":6,"name":"新興區","done":42,"stations":44,"blue":11446,"green":13321,"total":25049,"b22":10082,"g22":13437,"t22":23912,"stale":false},{"code":7,"name":"前金區","done":19,"stations":26,"blue":4706,"green":5387,"total":10212,"b22":5630,"g22":7539,"t22":13402,"stale":false},{"code":8,"name":"苓雅區","done":127,"stations":146,"blue":34143,"green":38347,"total":73273,"b22":34352,"g22":44598,"t22":80232,"stale":false},{"code":9,"name":"前鎮區","done":114,"stations":140,"blue":33900,"green":42710,"total":77572,"b22":35053,"g22":53302,"t22":89906,"stale":false},{"code":10,"name":"旗津區","done":19,"stations":20,"blue":4597,"green":7158,"total":11901,"b22":4245,"g22":9064,"t22":13616,"stale":false},{"code":11,"name":"小港區","done":61,"stations":99,"blue":20671,"green":27102,"total":48429,"b22":27873,"g22":44972,"t22":74188,"stale":false},{"code":12,"name":"鳳山區","done":112,"stations":236,"blue":38687,"green":42215,"total":81989,"b22":69606,"g22":92382,"t22":164687,"stale":false},{"code":13,"name":"林園區","done":45,"stations":51,"blue":12615,"green":17861,"total":30962,"b22":11964,"g22":22604,"t22":35214,"stale":false},{"code":14,"name":"大寮區","done":49,"stations":90,"blue":13951,"green":16651,"total":31064,"b22":21475,"g22":34207,"t22":56743,"stale":false},{"code":15,"name":"大樹區","done":29,"stations":33,"blue":8097,"green":11184,"total":19586,"b22":6896,"g22":13403,"t22":20679,"stale":false},{"code":16,"name":"大社區","done":25,"stations":29,"blue":6530,"green":9394,"total":16154,"b22":5512,"g22":10859,"t22":16647,"stale":false},{"code":17,"name":"仁武區","done":36,"stations":60,"blue":13494,"green":17214,"total":31084,"b22":16074,"g22":27294,"t22":44070,"stale":false},{"code":18,"name":"鳥松區","done":26,"stations":32,"blue":8756,"green":10215,"total":19205,"b22":8713,"g22":13157,"t22":22214,"stale":false},{"code":19,"name":"岡山區","done":35,"stations":74,"blue":10208,"green":11557,"total":22090,"b22":20055,"g22":27209,"t22":48146,"stale":false},{"code":20,"name":"橋頭區","done":20,"stations":38,"blue":4561,"green":6949,"total":11719,"b22":6917,"g22":14282,"t22":21603,"stale":false},{"code":21,"name":"燕巢區","done":17,"stations":25,"blue":4391,"green":5554,"total":10089,"b22":5545,"g22":9264,"t22":15105,"stale":false},{"code":22,"name":"田寮區","done":12,"stations":12,"blue":1820,"green":1946,"total":3814,"b22":1436,"g22":2695,"t22":4219,"stale":false},{"code":23,"name":"阿蓮區","done":25,"stations":25,"blue":6152,"green":8017,"total":14385,"b22":4454,"g22":8844,"t22":13568,"stale":false},{"code":24,"name":"路竹區","done":43,"stations":44,"blue":12319,"green":13737,"total":26506,"b22":9981,"g22":15154,"t22":25822,"stale":false},{"code":25,"name":"湖內區","done":26,"stations":27,"blue":7075,"green":8448,"total":15782,"b22":5298,"g22":9111,"t22":14724,"stale":false},{"code":26,"name":"茄萣區","done":27,"stations":27,"blue":7318,"green":8203,"total":15737,"b22":5162,"g22":8698,"t22":14182,"stale":false},{"code":27,"name":"永安區","done":14,"stations":14,"blue":3566,"green":4236,"total":7930,"b22":3029,"g22":4903,"t22":8125,"stale":false},{"code":28,"name":"彌陀區","done":18,"stations":18,"blue":5405,"green":5740,"total":11335,"b22":4252,"g22":6485,"t22":10969,"stale":false},{"code":29,"name":"梓官區","done":19,"stations":31,"blue":4804,"green":6664,"total":11634,"b22":6321,"g22":12398,"t22":19078,"stale":false},{"code":30,"name":"旗山區","done":22,"stations":35,"blue":4872,"green":5459,"total":10494,"b22":7426,"g22":11208,"t22":18987,"stale":false},{"code":31,"name":"美濃區","done":24,"stations":35,"blue":7676,"green":5300,"total":13166,"b22":10322,"g22":10094,"t22":20839,"stale":false},{"code":32,"name":"六龜區","done":12,"stations":12,"blue":3052,"green":2939,"total":6127,"b22":2649,"g22":3523,"t22":6334,"stale":false},{"code":33,"name":"甲仙區","done":8,"stations":8,"blue":1624,"green":1197,"total":2858,"b22":1476,"g22":1472,"t22":3004,"stale":false},{"code":34,"name":"杉林區","done":10,"stations":12,"blue":2279,"green":2088,"total":4456,"b22":2641,"g22":3190,"t22":5998,"stale":false},{"code":35,"name":"內門區","done":19,"stations":19,"blue":3953,"green":3996,"total":8142,"b22":3362,"g22":4730,"t22":8279,"stale":false},{"code":36,"name":"茂林區","done":1,"stations":3,"blue":201,"green":104,"total":310,"b22":860,"g22":529,"t22":1412,"stale":false},{"code":37,"name":"桃源區","done":2,"stations":8,"blue":484,"green":137,"total":645,"b22":1651,"g22":934,"t22":2655,"stale":false},{"code":38,"name":"那瑪夏區","done":1,"stations":4,"blue":189,"green":173,"total":369,"b22":1133,"g22":810,"t22":1988,"stale":false}]};
 </script>
 <script>
 (function () {
   var POLL = 90, RETRY = 30, REPO = 'o92o-lo/kaohsiung-council-2026';
-  var S = { data: null, sort: 'code', left: 0, live: false, busy: false };
+  var S = { data: null, sort: 'code', left: 0, live: false, busy: false, open: {} };
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function fmt(n) { return Number(n || 0).toLocaleString('en-US'); }
@@ -162,8 +173,14 @@ window.__SNAPSHOT__ = {"source":"https://vote.cec.gov.tw/2026-local/zh-TW/indexM
     var k = pc(a.blue, a.total), d = pc(a.green, a.total), k0 = pc(a.b22, a.t22), d0 = pc(a.g22, a.t22);
     return { k: k, d: d, k0: k0, d0: d0, m: d - k, m0: d0 - k0, sw: (d - k) - (d0 - k0), has: a.total > 0 };
   }
-  function split(k, d, old) {
-    return '<div class="split' + (old ? ' old' : '') + '"><i class="kb" style="width:' + k.toFixed(2) + '%"></i><i class="db" style="width:' + d.toFixed(2) + '%"></i></div>';
+  function split(k, d, none) {
+    if (none) return '<div class="split none"></div>';
+    return '<div class="split"><i class="kb" style="width:' + k.toFixed(2) + '%"></i><i class="db" style="width:' + d.toFixed(2) + '%"></i></div>';
+  }
+  // 左 2022、右 2026
+  function pair(x, label) {
+    return '<div class="pair"><div>' + (label ? '<div class="yr">2022</div>' : '') + split(x.k0, x.d0) + '</div>' +
+      '<div>' + (label ? '<div class="yr">2026</div>' : '') + split(x.k, x.d, !x.has) + '</div></div>';
   }
   function lead(m) { return m >= 0 ? '<span class="d">綠 +' + f1(m) + '</span>' : '<span class="k">藍 +' + f1(-m) + '</span>'; }
   function swingTxt(sw) { return Math.abs(sw) < 0.05 ? '持平' : sw < 0 ? '<span class="k">往藍 ' + f1(-sw) + '</span>' : '<span class="d">往綠 ' + f1(sw) + '</span>'; }
@@ -176,7 +193,7 @@ window.__SNAPSHOT__ = {"source":"https://vote.cec.gov.tw/2026-local/zh-TW/indexM
       '<div class="side"><div class="who"><i style="background:var(--kmt)"></i>' + esc(n.blue) + '</div><div class="pc num k">' + f1(x.k) + '%</div><div class="v num">' + fmt(c.blue) + ' 票</div></div>' +
       '<div class="vs">vs</div>' +
       '<div class="side r"><div class="who"><i style="background:var(--dpp)"></i>' + esc(n.green) + '</div><div class="pc num d">' + f1(x.d) + '%</div><div class="v num">' + fmt(c.green) + ' 票</div></div></div>' +
-      '<div class="mid" style="margin-top:10px">' + split(x.k, x.d) + split(x.k0, x.d0, true) + '</div>' +
+      '<div style="margin-top:10px">' + pair(x, true) + '</div>' +
       '<p class="hint">2022：' + esc(n.blue22) + ' ' + f1(x.k0) + '%（' + fmt(c.b22) + ' 票）vs ' + esc(n.green22) + ' ' + f1(x.d0) + '%（' + fmt(c.g22) + ' 票）</p></div>';
     h += '<div class="panel"><h2>藍綠差距</h2><div class="big num">' + (x.has ? lead(x.m) : '—') + '</div>' +
       '<p class="hint" style="font-size:13px">2022 為 ' + lead(x.m0) + '，' + (x.has ? '目前' + swingTxt(x.sw) + ' 個百分點' : '尚無票數') + '</p>' +
@@ -194,22 +211,51 @@ window.__SNAPSHOT__ = {"source":"https://vote.cec.gov.tw/2026-local/zh-TW/indexM
     if (S.sort === 'swing') rows.sort(function (a, b) { var x = calc(a), y = calc(b); return (x.has ? x.sw : 999) - (y.has ? y.sw : 999); });
     else if (S.sort === 'prog') rows.sort(function (a, b) { return pc(b.done, b.stations) - pc(a.done, a.stations); });
     else rows.sort(function (a, b) { return a.code - b.code; });
-    var h = '<div class="lhead"><span>行政區</span><span>藍綠得票率（粗：2026，細：2022）</span><span>2026</span><span>2022</span><span>變化</span></div>';
+    var h = '<div class="lhead"><span>行政區</span><span>藍綠得票率（左 2022｜右 2026）</span><span>2022</span><span>2026</span><span>變化</span></div>';
     rows.forEach(function (a) {
-      var x = calc(a), p = Math.round(pc(a.done, a.stations));
-      h += '<div class="row"><div class="nm">' + esc(a.name) + '<small class="num' + (a.stale ? ' stale' : '') + '">' + (a.stale ? '未更新 ' : '已開 ') + p + '%</small></div>' +
-        '<div class="mid" title="' + esc(a.name) + '">' + split(x.k, x.d) + split(x.k0, x.d0, true) + '</div>' +
-        '<div class="pct num">' + (x.has ? lead(x.m) : '—') + '<small>' + (x.has ? '藍 ' + f1(x.k) + ' / 綠 ' + f1(x.d) : '尚未開出') + '</small></div>' +
+      var x = calc(a), p = Math.round(pc(a.done, a.stations)), open = !!S.open[a.code];
+      h += '<button type="button" class="row" data-code="' + a.code + '" aria-expanded="' + open + '">' +
+        '<div class="nm"><span class="chev" aria-hidden="true">▶</span>' + esc(a.name) + '<small class="num' + (a.stale ? ' stale' : '') + '">' + (a.stale ? '未更新 ' : '已開 ') + p + '%</small></div>' +
+        pair(x) +
         '<div class="pct num">' + lead(x.m0) + '<small>藍 ' + f1(x.k0) + ' / 綠 ' + f1(x.d0) + '</small></div>' +
-        '<div class="sw num">' + (x.has ? swingTxt(x.sw) : '—') + '<small>' + fmt(a.blue) + ' : ' + fmt(a.green) + '</small></div></div>';
+        '<div class="pct num">' + (x.has ? lead(x.m) : '—') + '<small>' + (x.has ? '藍 ' + f1(x.k) + ' / 綠 ' + f1(x.d) : '尚未開出') + '</small></div>' +
+        '<div class="sw num">' + (x.has ? swingTxt(x.sw) : '—') + '<small>' + fmt(a.blue) + ' : ' + fmt(a.green) + '</small></div></button>';
+      if (open) h += renderLis(a.code);
     });
     $('list').innerHTML = h;
   }
 
+  // 展開到里：2026 中選會開票夜只公布到行政區，里別先列 2022
+  var LI = null, liLoading = false;
+  function renderLis(code) {
+    if (!LI) return '<div class="lis"><p class="note">' + (liLoading ? '正在載入里別資料…' : '里別資料載入失敗，請再點一次。') + '</p></div>';
+    var list = (LI[String(code)] || []).slice();
+    if (S.sort === 'swing') list.sort(function (a, b) { return (b[2] - b[1]) / (b[3] || 1) - (a[2] - a[1]) / (a[3] || 1); });
+    var h = '<div class="lis"><p class="note">中選會開票夜只公布到行政區，2026 里別得票要等選後公布；先列出 2022 各里結果（共 ' + list.length + ' 里）。</p>';
+    list.forEach(function (r) {
+      var x = { k0: pc(r[1], r[3]), d0: pc(r[2], r[3]), has: false };
+      h += '<div class="li"><div class="nm">' + esc(r[0]) + '</div>' + pair(x) +
+        '<div class="pct num">' + lead(x.d0 - x.k0) + '<small>藍 ' + f1(x.k0) + ' / 綠 ' + f1(x.d0) + '</small></div>' +
+        '<div class="pct num">—<small>尚未公布</small></div><div class="sw num">—<small class="num">' + fmt(r[3]) + ' 票</small></div></div>';
+    });
+    return h + '</div>';
+  }
+  function loadLi() {
+    if (LI || liLoading) return;
+    liLoading = true;
+    getJSON('li2022.json', {}).then(function (d) { LI = d; }).catch(function () {}).then(function () { liLoading = false; render(); });
+  }
+  $('list').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button.row') : null; if (!b) return;
+    var c = b.getAttribute('data-code');
+    if (S.open[c]) delete S.open[c]; else { S.open[c] = 1; loadLi(); }
+    render();
+  });
+
   function render() {
     var d = S.data; if (!d || !d.city) return;
     renderSummary(d); renderList(d);
-    $('legend').innerHTML = '<span><i style="background:var(--kmt)"></i>藍 ' + esc(d.names.blue) + '</span><span><i style="background:var(--dpp)"></i>綠 ' + esc(d.names.green) + '</span><span><i style="background:var(--oth)"></i>其他候選人</span><span>中線＝50%</span>';
+    $('legend').innerHTML = '<span><i style="background:var(--kmt)"></i>藍 ' + esc(d.names.blue) + '</span><span><i style="background:var(--dpp)"></i>綠 ' + esc(d.names.green) + '</span><span><i style="background:var(--oth)"></i>其他候選人</span><span>每條中線＝50%</span><span>點行政區可展開各里</span>';
   }
   function setStatus() {
     var d = S.data;
