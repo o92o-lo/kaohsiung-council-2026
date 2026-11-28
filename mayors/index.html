@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 全國縣市長開票</title>
+<style>
+:root{
+  --bg:#edf0f3; --surface:#ffffff; --ink:#14202b; --muted:#566573; --line:#d8dfe6;
+  --live:#d9480f; --warn:#b45309; --badge-bg:#14202b; --badge-fg:#ffffff;
+  --kmt:#1d4fa3; --dpp:#1a8f3a; --tpp:#10999b; --ind:#7b8794; --oth:#7a4fb0; --bar-ink:#ffffff;
+  --font:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;
+  --num:"SF Pro Display","Segoe UI","Roboto","Helvetica Neue",Arial,var(--font);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0e141a; --surface:#172029; --ink:#e7edf2; --muted:#93a2b0; --line:#2a3743;
+    --live:#ff8a4c; --warn:#f0b35a; --badge-bg:#e7edf2; --badge-fg:#0e141a;
+    --kmt:#6c9ff2; --dpp:#4cc46f; --tpp:#3fd0d0; --ind:#9aa7b4; --oth:#b592ea; --bar-ink:#0e141a;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--font)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+h1{font-size:22px;line-height:1.25;margin:0;letter-spacing:.02em;text-wrap:balance}
+.intro{padding-top:18px;padding-bottom:12px}
+.intro p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.intro a{color:inherit}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.bar-top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar-top .wrap{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding-top:8px;padding-bottom:8px}
+.status{display:flex;align-items:center;gap:8px;font-size:13px;min-width:0;flex:1 1 260px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+.dot.live{background:var(--live);animation:pulse 2s ease-in-out infinite}
+.dot.err{background:var(--warn)}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.dot.live{animation:none}}
+.status b{font-weight:600}
+.status .when{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{font:inherit;color:inherit}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:6px 11px;font-size:13px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--badge-bg);color:var(--badge-fg)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 11px;font-size:13px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--live);outline-offset:2px}
+.notice{margin:12px 0 0;padding:10px 12px;border:1px solid var(--warn);border-left-width:4px;border-radius:8px;background:var(--surface);font-size:13px}
+.notice[hidden]{display:none}
+
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin:14px 0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.panel h2{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 8px}
+.big{font-size:26px;font-weight:700;line-height:1.1}
+.big small{font-size:14px;font-weight:500;color:var(--muted)}
+.track{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}
+.track i{display:block;height:100%;background:var(--ink)}
+.hint{color:var(--muted);font-size:12px;margin:6px 0 0}
+.seatrow{display:grid;grid-template-columns:2.4em 1fr;align-items:center;gap:6px;margin-top:5px}
+.seatrow .yr{font-size:11.5px;color:var(--muted)}
+.seats{display:flex;gap:2px}
+.seats i{flex:1;height:16px;border-radius:3px;background:var(--p)}
+.seats.old i{height:9px;opacity:.6}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;padding:0;list-style:none;font-size:13px}
+.legend li{display:flex;align-items:center;gap:5px}
+.legend small{color:var(--muted);font-size:11.5px;margin-left:2px}
+.sw{width:10px;height:10px;border-radius:2px;background:var(--p);flex:none}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-bottom:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px;min-width:0;border-top:4px solid var(--p)}
+.card header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card h3{margin:0;font-size:18px;line-height:1.25}
+.card h3 em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--muted);margin-left:6px}
+.flag{font-size:11.5px;font-weight:700;border-radius:4px;padding:1px 6px;white-space:nowrap}
+.flag.flip{background:var(--live);color:#fff}
+.flag.keep{border:1px solid var(--line);color:var(--muted)}
+.prog{display:flex;align-items:center;gap:8px;margin:6px 0 8px;font-size:12px;color:var(--muted)}
+.prog .track{flex:1;height:4px;margin:0}
+.prog.done{color:var(--ink);font-weight:600}
+.vbar{display:flex;height:16px;border-radius:3px;overflow:hidden;background:var(--line);gap:1px;position:relative}
+.vbar i{display:flex;align-items:center;height:100%;background:var(--p);overflow:hidden;white-space:nowrap}
+.vbar i span{font-size:10.5px;font-weight:700;color:var(--bar-ink);padding:0 5px;font-family:var(--num)}
+.vbar:after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--ink);opacity:.35}
+.cands{list-style:none;margin:8px 0 0;padding:0}
+.cands li{display:grid;grid-template-columns:10px minmax(0,1fr) auto 3.6em;gap:8px;align-items:center;padding:3px 0;font-size:14px}
+.cands li.lead .nm{font-weight:700}
+.cands .nm small{color:var(--muted);font-size:11.5px;margin-left:5px;font-weight:400}
+.cands .v{text-align:right;font-weight:600}
+.cands .p{text-align:right;color:var(--muted);font-size:12.5px}
+.cands li.more{display:block;color:var(--muted);font-size:12px}
+.y22{margin:8px 0 0;padding-top:7px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.y22 b{color:var(--ink);font-weight:600}
+.stale{color:var(--warn);font-size:12px;margin:6px 0 0}
+footer{color:var(--muted);font-size:12.5px;padding:0 0 28px;max-width:72ch}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap intro">
+  <h1>2026 全國縣市長開票</h1>
+  <p>115 年地方選舉 22 個直轄市長、縣市長，對照 111 年（2022）當選人。另見 <a href="../">高雄市議員</a>、<a href="../mayor/">高雄市長各行政區</a>。</p>
+</div>
+
+<div class="bar-top">
+  <div class="wrap">
+    <div class="status" aria-live="polite">
+      <span class="dot" id="dot"></span>
+      <b id="st-main">載入中</b>
+      <span class="when" id="st-when"></span>
+    </div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="排序">
+        <button type="button" data-s="order" aria-pressed="true">依縣市</button>
+        <button type="button" data-s="close" aria-pressed="false">依差距</button>
+        <button type="button" data-s="prog" aria-pressed="false">依開票進度</button>
+      </div>
+      <button type="button" class="btn" id="reload">立即更新</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="notice" id="notice" hidden></div>
+  <section class="summary" id="summary"></section>
+  <section class="grid" id="grid"><p class="hint" style="padding:30px">正在載入資料</p></section>
+  <footer>
+    <p>票數為已完成計票的投開票所累計。「領先」是依目前票數，不是當選認定；正式結果以中選會公告為準。「易主」表示目前領先者的政黨與 2022 當選人的政黨不同。</p>
+    <p>來源：<a href="https://vote.cec.gov.tw/2026-local/zh-TW/indexM.html" rel="noopener">中選會計票資訊網站</a>（2026）、<a href="https://db.cec.gov.tw/" rel="noopener">中選會選舉資料庫</a>（2022，嘉義市為 2022 年 12 月重行選舉）。本頁約每 90 秒重新抓取。</p>
+  </footer>
+</main>
+
+<script>
+window.__SNAPSHOT__ = {"source":"https://vote.cec.gov.tw/2026-local/zh-TW/indexM.html","fetchedAt":"2026-11-28T12:28:55.261Z","cecTime":"11/28 20:28","missing":0,"races":[{"order":1,"code":"63000","name":"臺北市","kind":"m","done":1683,"stations":1790,"candidates":[{"no":1,"name":"郭璽","votes":2391,"pct":0.18,"party":"台灣麻將最大黨","elected":false},{"no":2,"name":"林志成","votes":968,"pct":0.07,"party":"無黨籍及未經政黨推薦","elected":false},{"no":3,"name":"沈伯洋","votes":620279,"pct":45.6,"party":"民主進步黨","elected":false},{"no":4,"name":"蕭文乾","votes":1902,"pct":0.14,"party":"臺灣SoR無法黨","elected":false},{"no":5,"name":"蔣萬安","votes":732125,"pct":53.82,"party":"中國國民黨","elected":false},{"no":6,"name":"唐新民","votes":2734,"pct":0.2,"party":"三勢團結促進聯盟","elected":false}],"stale":false,"y22":{"win":"蔣萬安","winParty":"中國國民黨","blue":575590,"green":434558,"total":1360951}},{"order":2,"code":"65000","name":"新北市","kind":"m","done":2516,"stations":2728,"candidates":[{"no":1,"name":"蘇巧慧","votes":965267,"pct":48.49,"party":"民主進步黨","elected":false},{"no":2,"name":"蘇輝湟","votes":10798,"pct":0.54,"party":"無黨籍及未經政黨推薦","elected":false},{"no":3,"name":"李四川","votes":1014748,"pct":50.97,"party":"中國國民黨","elected":false}],"stale":false,"y22":{"win":"侯友宜","winParty":"中國國民黨","blue":1152555,"green":693976,"total":1846531}},{"order":3,"code":"68000","name":"桃園市","kind":"m","done":1408,"stations":1479,"candidates":[{"no":1,"name":"黃世杰","votes":487504,"pct":44.27,"party":"民主進步黨","elected":false},{"no":2,"name":"張善政","votes":613640,"pct":55.73,"party":"中國國民黨","elected":false}],"stale":false,"y22":{"win":"張善政","winParty":"中國國民黨","blue":557572,"green":428983,"total":1071763}},{"order":4,"code":"66000","name":"臺中市","kind":"m","done":1909,"stations":1980,"candidates":[{"no":1,"name":"何欣純","votes":742658,"pct":50.6,"party":"民主進步黨","elected":false},{"no":2,"name":"洪麗華","votes":13596,"pct":0.93,"party":"司法正義黨","elected":false},{"no":3,"name":"江啟臣","votes":711477,"pct":48.47,"party":"中國國民黨","elected":false}],"stale":false,"y22":{"win":"盧秀燕","winParty":"中國國民黨","blue":799107,"green":524224,"total":1346471}},{"order":5,"code":"67000","name":"臺南市","kind":"m","done":1548,"stations":1563,"candidates":[{"no":1,"name":"蕭燐洪","votes":5196,"pct":0.53,"party":"臺灣SoR無法黨","elected":false},{"no":2,"name":"謝龍介","votes":438244,"pct":44.76,"party":"中國國民黨","elected":false},{"no":3,"name":"陳亭妃","votes":513484,"pct":52.44,"party":"民主進步黨","elected":false},{"no":4,"name":"葉人文","votes":22255,"pct":2.27,"party":"無黨籍及未經政黨推薦","elected":false}],"stale":false,"y22":{"win":"黃偉哲","winParty":"民主進步黨","blue":387731,"green":433684,"total":888674}},{"order":6,"code":"64000","name":"高雄市","kind":"m","done":2065,"stations":2089,"candidates":[{"no":1,"name":"張靜","votes":7169,"pct":0.5,"party":"司法改革黨","elected":false},{"no":2,"name":"王肇民","votes":5488,"pct":0.38,"party":"無黨籍及未經政黨推薦","elected":false},{"no":3,"name":"柯志恩","votes":661127,"pct":45.71,"party":"中國國民黨","elected":false},{"no":4,"name":"洪方隆","votes":6373,"pct":0.44,"party":"無黨籍及未經政黨推薦","elected":false},{"no":5,"name":"賴瑞隆","votes":766085,"pct":52.97,"party":"民主進步黨","elected":false}],"stale":false,"y22":{"win":"陳其邁","winParty":"民主進步黨","blue":529607,"green":766147,"total":1318733}},{"order":7,"code":"10017","name":"基隆市","kind":"c","done":254,"stations":288,"candidates":[{"no":1,"name":"童子瑋","votes":79269,"pct":47.59,"party":"民主進步黨","elected":false},{"no":2,"name":"魏造文","votes":1871,"pct":1.12,"party":"無黨籍及未經政黨推薦","elected":false},{"no":3,"name":"謝國樑","votes":85415,"pct":51.28,"party":"中國國民黨","elected":false}],"stale":false,"y22":{"win":"謝國樑","winParty":"中國國民黨","blue":96784,"green":71354,"total":182893}},{"order":8,"code":"10018","name":"新竹市","kind":"c","done":345,"stations":359,"candidates":[{"no":1,"name":"高虹安","votes":122943,"pct":57.3,"party":"無黨籍及未經政黨推薦","elected":false},{"no":2,"name":"何志勇","votes":6139,"pct":2.86,"party":"無黨籍及未經政黨推薦","elected":false},{"no":3,"name":"莊競程","votes":85463,"pct":39.83,"party":"民主進步黨","elected":false}],"stale":false,"y22":{"win":"高虹安","winParty":"台灣民眾黨","blue":39391,"green":77764,"total":217941}},{"order":9,"code":"10004","name":"新竹縣","kind":"c","done":251,"stations":492,"candidates":[{"no":1,"name":"鄭朝方","votes":73941,"pct":54.02,"party":"民主進步黨","elected":false},{"no":2,"name":"徐欣瑩","votes":59859,"pct":43.73,"party":"中國國民黨","elected":false},{"no":3,"name":"朱定瑀","votes":3074,"pct":2.25,"party":"無黨籍及未經政黨推薦","elected":false}],"stale":false,"y22":{"win":"楊文科","winParty":"中國國民黨","blue":163662,"green":83683,"total":258305}},{"order":10,"code":"10005","name":"苗栗縣","kind":"c","done":430,"stations":508,"candidates":[{"no":1,"name":"陳品安","votes":86915,"pct":37.46,"party":"民主進步黨","elected":false},{"no":2,"name":"鍾東錦","votes":145132,"pct":62.54,"party":"中國國民黨","elected":false}],"stale":false,"y22":{"win":"鍾東錦","winParty":"無黨籍及未經政黨推薦","blue":32026,"green":91260,"total":292100}},{"order":11,"code":"10007","name":"彰化縣","kind":"c","done":759,"stations":1087,"candidates":[{"no":1,"name":"陳素月","votes":200662,"pct":46.81,"party":"民主進步黨","elected":false},{"no":2,"name":"魏平政","votes":177043,"pct":41.3,"party":"中國國民黨","elected":false},{"no":3,"name":"邱建富","votes":44904,"pct":10.48,"party":"無黨籍及未經政黨推薦","elected":false},{"no":4,"name":"陳重嘉","votes":6059,"pct":1.41,"party":"無黨籍及未經政黨推薦","elected":false}],"stale":false,"y22":{"win":"王惠美","winParty":"中國國民黨","blue":369133,"green":272817,"total":650424}},{"order":12,"code":"10008","name":"南投縣","kind":"c","done":395,"stations":496,"candidates":[{"no":1,"name":"許淑華","votes":126877,"pct":62.89,"party":"中國國民黨","elected":false},{"no":2,"name":"温世政","votes":74873,"pct":37.11,"party":"民主進步黨","elected":false}],"stale":false,"y22":{"win":"許淑華","winParty":"中國國民黨","blue":154256,"green":117993,"total":275499}},{"order":13,"code":"10009","name":"雲林縣","kind":"c","done":519,"stations":638,"candidates":[{"no":1,"name":"吳炳輝","votes":2393,"pct":0.87,"party":"無黨籍及未經政黨推薦","elected":false},{"no":2,"name":"張嘉郡","votes":135699,"pct":49.09,"party":"中國國民黨","elected":false},{"no":3,"name":"劉建國","votes":136226,"pct":49.28,"party":"民主進步黨","elected":false},{"no":4,"name":"林佳瑜","votes":2132,"pct":0.77,"party":"無黨籍及未經政黨推薦","elected":false}],"stale":false,"y22":{"win":"張麗善","winParty":"中國國民黨","blue":207519,"green":152620,"total":366833}},{"order":14,"code":"10020","name":"嘉義市","kind":"c","done":220,"stations":221,"candidates":[{"no":1,"name":"王義成","votes":440,"pct":0.34,"party":"無黨籍及未經政黨推薦","elected":false},{"no":2,"name":"陳愷璜","votes":2227,"pct":1.71,"party":"無黨籍及未經政黨推薦","elected":false},{"no":3,"name":"張啓楷","votes":55050,"pct":42.22,"party":"台灣民眾黨","elected":false},{"no":4,"name":"王美惠","votes":69520,"pct":53.31,"party":"民主進步黨","elected":false},{"no":5,"name":"黃宏成台灣阿成世界偉人財神總統","votes":3165,"pct":2.43,"party":"無黨籍及未經政黨推薦","elected":false}],"stale":false,"y22":{"win":"黃敏惠","winParty":"中國國民黨","blue":59874,"green":32790,"total":93813}},{"order":15,"code":"10010","name":"嘉義縣","kind":"c","done":473,"stations":540,"candidates":[{"no":1,"name":"吳品叡","votes":95108,"pct":43.93,"party":"無黨籍及未經政黨推薦","elected":false},{"no":2,"name":"蔡易餘","votes":121402,"pct":56.07,"party":"民主進步黨","elected":false}],"stale":false,"y22":{"win":"翁章梁","winParty":"民主進步黨","blue":101517,"green":171777,"total":273294}},{"order":16,"code":"10013","name":"屏東縣","kind":"c","done":566,"stations":740,"candidates":[{"no":1,"name":"蘇清泉","votes":122057,"pct":38.33,"party":"中國國民黨","elected":false},{"no":2,"name":"周春米","votes":196376,"pct":61.67,"party":"民主進步黨","elected":false}],"stale":false,"y22":{"win":"周春米","winParty":"民主進步黨","blue":206460,"green":217537,"total":443153}},{"order":17,"code":"10002","name":"宜蘭縣","kind":"c","done":346,"stations":436,"candidates":[{"no":1,"name":"林國漳","votes":99086,"pct":53.73,"party":"民主進步黨","elected":false},{"no":2,"name":"陳宏毅","votes":1227,"pct":0.67,"party":"無黨籍及未經政黨推薦","elected":false},{"no":3,"name":"吳宗憲","votes":81665,"pct":44.28,"party":"中國國民黨","elected":false},{"no":4,"name":"劉燦輝","votes":643,"pct":0.35,"party":"無黨籍及未經政黨推薦","elected":false},{"no":5,"name":"楊鉯婷","votes":1804,"pct":0.98,"party":"無黨籍及未經政黨推薦","elected":false}],"stale":false,"y22":{"win":"林姿妙","winParty":"中國國民黨","blue":119421,"green":96779,"total":235281}},{"order":18,"code":"10015","name":"花蓮縣","kind":"c","done":267,"stations":344,"candidates":[{"no":1,"name":"魏嘉賢","votes":29162,"pct":23.99,"party":"無黨籍及未經政黨推薦","elected":false},{"no":2,"name":"張峻","votes":45767,"pct":37.66,"party":"無黨籍及未經政黨推薦","elected":false},{"no":3,"name":"游淑貞","votes":46176,"pct":37.99,"party":"中國國民黨","elected":false},{"no":4,"name":"羅佩秦","votes":435,"pct":0.36,"party":"台灣工黨","elected":false}],"stale":false,"y22":{"win":"徐榛蔚","winParty":"中國國民黨","blue":96645,"green":47845,"total":149307}},{"order":19,"code":"10014","name":"臺東縣","kind":"c","done":161,"stations":236,"candidates":[{"no":1,"name":"李吳穎智","votes":769,"pct":1.18,"party":"無黨籍及未經政黨推薦","elected":false},{"no":2,"name":"陳瑩","votes":23422,"pct":35.99,"party":"民主進步黨","elected":false},{"no":3,"name":"王志偉","votes":652,"pct":1,"party":"無黨籍及未經政黨推薦","elected":false},{"no":4,"name":"吳秀華","votes":40228,"pct":61.82,"party":"中國國民黨","elected":false}],"stale":false,"y22":{"win":"饒慶鈴","winParty":"中國國民黨","blue":68661,"green":41104,"total":112148}},{"order":20,"code":"10016","name":"澎湖縣","kind":"c","done":110,"stations":121,"candidates":[{"no":1,"name":"許智富","votes":1791,"pct":4.07,"party":"無黨籍及未經政黨推薦","elected":false},{"no":2,"name":"周倪安","votes":681,"pct":1.55,"party":"台聯黨","elected":false},{"no":3,"name":"葉竹林","votes":8702,"pct":19.79,"party":"無黨籍及未經政黨推薦","elected":false},{"no":4,"name":"吳淑瑾","votes":14132,"pct":32.15,"party":"民主進步黨","elected":false},{"no":5,"name":"陳振中","votes":18270,"pct":41.56,"party":"中國國民黨","elected":false},{"no":6,"name":"陳盡川","votes":386,"pct":0.88,"party":"無黨籍及未經政黨推薦","elected":false}],"stale":false,"y22":{"win":"陳光復","winParty":"民主進步黨","blue":17081,"green":18777,"total":51242}},{"order":21,"code":"09020","name":"金門縣","kind":"c","done":101,"stations":101,"candidates":[{"no":1,"name":"張國威","votes":1040,"pct":2.3,"party":"無黨籍及未經政黨推薦","elected":false},{"no":2,"name":"李文良","votes":13253,"pct":29.27,"party":"無黨籍及未經政黨推薦","elected":false},{"no":3,"name":"洪和成","votes":606,"pct":1.34,"party":"無黨籍及未經政黨推薦","elected":false},{"no":4,"name":"張火木","votes":145,"pct":0.32,"party":"無黨籍及未經政黨推薦","elected":false},{"no":5,"name":"陳玉珍","votes":28750,"pct":63.5,"party":"中國國民黨","elected":false},{"no":6,"name":"梁文韜","votes":763,"pct":1.69,"party":"無黨籍及未經政黨推薦","elected":false},{"no":7,"name":"黃世團","votes":720,"pct":1.59,"party":"無黨籍及未經政黨推薦","elected":false}],"stale":false,"y22":{"win":"陳福海","winParty":"無黨籍及未經政黨推薦","blue":19340,"green":0,"total":47114}},{"order":22,"code":"09007","name":"連江縣","kind":"c","done":6,"stations":12,"candidates":[{"no":1,"name":"王忠銘","votes":2116,"pct":58.44,"party":"中國國民黨","elected":false},{"no":2,"name":"曹爾元","votes":1505,"pct":41.56,"party":"無黨籍及未經政黨推薦","elected":false}],"stale":false,"y22":{"win":"王忠銘","winParty":"中國國民黨","blue":7919,"green":586,"total":8505}}]};
+</script>
+<script>
+(function () {
+  var POLL = 90, RETRY = 30, REPO = 'o92o-lo/kaohsiung-council-2026';
+  var S = { data: null, sort: 'order', left: 0, live: false, busy: false };
+  var PARTY = { '中國國民黨': ['國民黨', 'kmt'], '民主進步黨': ['民進黨', 'dpp'], '台灣民眾黨': ['民眾黨', 'tpp'], '無黨籍及未經政黨推薦': ['無黨籍', 'ind'] };
+  function party(p) { var x = PARTY[p]; return x ? { name: x[0], key: x[1] } : { name: p || '未註明', key: 'oth' }; }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmt(n) { return Number(n || 0).toLocaleString('en-US'); }
+  function pc(a, t) { return t ? a / t * 100 : 0; }
+  function f1(x) { return x.toFixed(1); }
+  function getJSON(url, opts) { return fetch(url, opts).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
+  function getData() {
+    return getJSON('https://api.github.com/repos/' + REPO + '/contents/mayors.json?ref=data', { cache: 'no-cache', headers: { Accept: 'application/vnd.github.raw+json' } })
+      .catch(function () { return getJSON('https://raw.githubusercontent.com/' + REPO + '/data/mayors.json?t=' + Date.now(), { cache: 'no-store' }); });
+  }
+  function hhmmss(iso) { var t = new Date(iso); if (isNaN(t)) return ''; function p(n) { return (n < 10 ? '0' : '') + n; } return p(t.getHours()) + ':' + p(t.getMinutes()) + ':' + p(t.getSeconds()); }
+
+  function info(r) {
+    var c = r.candidates.slice().sort(function (a, b) { return b.votes - a.votes || a.no - b.no; });
+    var total = 0; c.forEach(function (x) { total += x.votes; });
+    var lead = c[0], second = c[1], has = total > 0;
+    var margin = has && second ? pc(lead.votes - second.votes, total) : 0;
+    var lp = party(lead.party), wp = party(r.y22.winParty);
+    var flip = has && lp.key !== wp.key;
+    var same = has && lead.name === r.y22.win;
+    return { c: c, total: total, lead: lead, second: second, has: has, margin: margin, lp: lp, wp: wp, flip: flip, same: same, prog: pc(r.done, r.stations) };
+  }
+
+  function renderSummary(d) {
+    var done = 0, st = 0, now = {}, old = {}, nowOrder = [], oldOrder = [], flips = 0, counted = 0;
+    d.races.forEach(function (r) {
+      done += r.done; st += r.stations;
+      var x = info(r);
+      if (x.has) { counted++; if (!now[x.lp.name]) { now[x.lp.name] = { n: 0, key: x.lp.key }; nowOrder.push(x.lp.name); } now[x.lp.name].n++; if (x.flip) flips++; }
+      if (!old[x.wp.name]) { old[x.wp.name] = { n: 0, key: x.wp.key }; oldOrder.push(x.wp.name); } old[x.wp.name].n++;
+    });
+    function sortBy(o) { return function (a, b) { return o[b].n - o[a].n; }; }
+    nowOrder.sort(sortBy(now)); oldOrder.sort(sortBy(old));
+    function tiles(order, src) { var h = ''; order.forEach(function (k) { for (var i = 0; i < src[k].n; i++) h += '<i style="--p:var(--' + src[k].key + ')" title="' + esc(k) + '"></i>'; }); return h; }
+    var names = nowOrder.slice(); oldOrder.forEach(function (k) { if (names.indexOf(k) < 0) names.push(k); });
+    var p = pc(done, st);
+    var h = '<div class="panel"><h2>全國開票進度（22 縣市合計）</h2><div class="big num">' + f1(p) + '%<small>　' + fmt(done) + ' / ' + fmt(st) + ' 投開票所</small></div>' +
+      '<div class="track"><i style="width:' + p.toFixed(2) + '%"></i></div>' +
+      '<p class="hint">目前有 ' + flips + ' 個縣市的領先政黨與 2022 不同</p></div>';
+    h += '<div class="panel"><h2>目前領先的縣市數（共 22）</h2>' +
+      '<div class="seatrow"><span class="yr">本屆</span><div class="seats">' + tiles(nowOrder, now) + '</div></div>' +
+      '<div class="seatrow"><span class="yr">上屆</span><div class="seats old">' + tiles(oldOrder, old) + '</div></div>' +
+      '<ul class="legend">' + names.map(function (k) {
+        var key = (now[k] || old[k]).key;
+        return '<li><span class="sw" style="--p:var(--' + key + ')"></span>' + esc(k) + ' <b class="num">' + (now[k] ? now[k].n : 0) + '</b><small class="num">上屆 ' + (old[k] ? old[k].n : 0) + '</small></li>';
+      }).join('') + '</ul><p class="hint">本屆為依目前票數領先，不是當選認定' + (counted < 22 ? '（' + (22 - counted) + ' 個縣市尚無票數）' : '') + '。</p></div>';
+    $('summary').innerHTML = h;
+  }
+
+  function renderCard(r) {
+    var x = info(r), complete = r.stations > 0 && r.done >= r.stations;
+    var badge = !x.has ? '' : x.flip ? '<span class="flag flip">易主</span>' : x.same ? '<span class="flag keep">連任中</span>' : '<span class="flag keep">同黨</span>';
+    var h = '<article class="card" style="--p:var(--' + (x.has ? x.lp.key : 'line') + ')"><header><h3>' + esc(r.name) + (r.kind === 'm' ? '<em>直轄市</em>' : '') + '</h3>' + badge + '</header>' +
+      '<div class="prog' + (complete ? ' done' : '') + '"><div class="track"><i style="width:' + x.prog.toFixed(2) + '%"></i></div><span class="num">' + (complete ? '開票完成 ' : '已開 ') + fmt(r.done) + '/' + fmt(r.stations) + '</span></div>';
+    h += '<div class="vbar">' + x.c.map(function (c) {
+      var w = pc(c.votes, x.total), p = party(c.party);
+      return '<i style="--p:var(--' + p.key + ');width:' + w.toFixed(2) + '%" title="' + esc(c.name) + ' ' + f1(w) + '%">' + (w >= 18 ? '<span>' + f1(w) + '%</span>' : '') + '</i>';
+    }).join('') + '</div><ul class="cands">';
+    x.c.slice(0, 3).forEach(function (c, i) {
+      var p = party(c.party);
+      h += '<li class="' + (i === 0 && x.has ? 'lead' : '') + '"><span class="sw" style="--p:var(--' + p.key + ')"></span><span class="nm">' + esc(c.name) + '<small>' + esc(p.name) + '</small></span>' +
+        '<span class="v num">' + fmt(c.votes) + '</span><span class="p num">' + f1(pc(c.votes, x.total)) + '%</span></li>';
+    });
+    if (x.c.length > 3) h += '<li class="more">另有 ' + (x.c.length - 3) + ' 位候選人</li>';
+    h += '</ul><div class="y22"><span>2022</span><span class="sw" style="--p:var(--' + x.wp.key + ')"></span><b>' + esc(r.y22.win) + '</b><span>' + esc(x.wp.name) + '</span>' +
+      (x.has ? '<span>·</span><span>目前差距 <b class="num">' + f1(x.margin) + '</b> 個百分點</span>' : '') + '</div>';
+    if (r.stale) h += '<p class="stale">本次沒抓到新資料，顯示上一筆</p>';
+    return h + '</article>';
+  }
+
+  function render() {
+    var d = S.data; if (!d || !d.races) return;
+    renderSummary(d);
+    var list = d.races.slice();
+    if (S.sort === 'close') list.sort(function (a, b) { var x = info(a), y = info(b); return (x.has ? x.margin : 999) - (y.has ? y.margin : 999); });
+    else if (S.sort === 'prog') list.sort(function (a, b) { return pc(b.done, b.stations) - pc(a.done, a.stations); });
+    else list.sort(function (a, b) { return a.order - b.order; });
+    $('grid').innerHTML = list.map(renderCard).join('');
+  }
+  function setStatus() {
+    var d = S.data;
+    $('dot').className = 'dot' + (S.live ? ' live' : d ? ' err' : '');
+    $('st-main').textContent = S.busy ? '更新中' : S.live ? S.left + ' 秒後更新' : (d ? '連線中斷，' : '連線失敗，') + S.left + ' 秒後重試';
+    $('st-when').textContent = d && d.cecTime ? '中選會資料 ' + d.cecTime + ' · 抓取於 ' + hhmmss(d.fetchedAt) : '';
+  }
+  function note(m) { var n = $('notice'); n.textContent = m; n.hidden = !m; }
+  function load() {
+    if (S.busy) return; S.busy = true; setStatus();
+    getData().then(function (d) {
+      if (!d || !d.races) throw new Error('empty');
+      S.data = d; render(); S.live = true; S.left = POLL;
+      var bad = d.races.filter(function (r) { return r.stale; }).length;
+      note(bad ? '有 ' + bad + ' 個縣市本次沒抓到新資料，暫時顯示上一筆。' : '');
+    }).catch(function () { S.live = false; S.left = RETRY; })
+      .then(function () { S.busy = false; setStatus(); });
+  }
+  [].forEach.call(document.querySelectorAll('.seg button'), function (b) {
+    b.onclick = function () {
+      S.sort = b.getAttribute('data-s');
+      [].forEach.call(document.querySelectorAll('.seg button'), function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+      render();
+    };
+  });
+  $('reload').onclick = load;
+  var last = Date.now();
+  setInterval(function () {
+    var now = Date.now(), gone = Math.max(1, Math.round((now - last) / 1000)); last = now;
+    if (S.busy) return; S.left -= gone; if (S.left <= 0) load(); else setStatus();
+  }, 1000);
+  if (window.__SNAPSHOT__ && window.__SNAPSHOT__.races) { S.data = window.__SNAPSHOT__; render(); }
+  load();
+})();
+</script>
+</body>
+</html>
