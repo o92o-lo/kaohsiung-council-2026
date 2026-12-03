@@ -68,18 +68,19 @@ button:focus-visible{outline:2px solid var(--live);outline-offset:2px}
 .duel .vs{font-size:12px;color:var(--muted);padding-bottom:6px}
 .k{color:var(--kmt)} .d{color:var(--dpp)}
 
-/* 對比條：左 2022、右 2026；每條左藍右綠，中間淺色是其他候選人，細線＝50% */
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* 對比條：2018、2022、2026 由左到右；每條左藍右綠，中間淺色是其他候選人，細線＝50% */
+.pair{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .yr{font-size:10.5px;color:var(--muted);line-height:1;margin-bottom:3px}
 .split{position:relative;display:flex;height:12px;border-radius:3px;overflow:hidden;background:var(--oth)}
 .split i{display:block;height:100%}
 .split .kb{background:var(--kmt)} .split .db{background:var(--dpp);margin-left:auto}
 .split:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--surface);opacity:.9}
 .split.none{background:repeating-linear-gradient(135deg,var(--line) 0 4px,transparent 4px 8px)}
-/* 列表中間欄：上粗 2026、下細 2022，一條中線 */
+/* 列表中間欄：上粗 2026、中 2022、下細 2018，一條中線 */
 .mid{position:relative}
 .mid .split:after{display:none}
 .mid .split.old{height:6px;opacity:.55;margin-top:3px}
+.mid .split.y18{height:4px;opacity:.35;margin-top:2px}
 .mid .split.lab{height:17px}
 .split.lab i{display:flex;align-items:center;overflow:hidden;white-space:nowrap}
 .split.lab i span{font-size:11px;font-weight:700;color:var(--bar-ink);padding:0 6px;font-family:var(--num);font-variant-numeric:tabular-nums}
@@ -87,7 +88,7 @@ button:focus-visible{outline:2px solid var(--live);outline-offset:2px}
 .mid:after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink);opacity:.45}
 
 .list{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:18px;overflow:hidden}
-.lhead,.row,.li{display:grid;grid-template-columns:6.2em minmax(180px,1fr) 7.6em 7.6em 7.4em;column-gap:12px;align-items:center;padding:9px 14px}
+.lhead,.row,.li{display:grid;grid-template-columns:6.2em minmax(180px,1fr) 7.6em 7.6em 7.6em 7.4em;column-gap:12px;align-items:center;padding:9px 14px}
 .lhead{font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--surface)}
 .lhead span:nth-child(n+3){text-align:right}
 .row{width:100%;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer}
@@ -110,10 +111,13 @@ button:focus-visible{outline:2px solid var(--live);outline-offset:2px}
 .sw small{display:block;font-size:11.5px;font-weight:500;color:var(--muted)}
 .stale{color:var(--warn)}
 @media (max-width:640px){
-  .lhead{display:none}
-  .row,.li{grid-template-columns:5.4em 1fr 1fr 1fr;row-gap:6px}
+  .lhead{grid-template-columns:4.6em repeat(4,minmax(0,1fr));column-gap:8px;padding:7px 10px;font-size:11px}
+  .lhead span:nth-child(2){display:none}
+  .row,.li{grid-template-columns:4.6em repeat(4,minmax(0,1fr));column-gap:8px;row-gap:6px;padding-left:10px;padding-right:10px}
   .row .mid,.li .mid{grid-column:2/-1;grid-row:1}
   .row .nm,.li .nm{grid-row:1/3}
+  .pct{font-size:13.5px} .sw{font-size:13px}
+  .pct small,.sw small{font-size:10.5px;white-space:normal;overflow-wrap:anywhere}
 }
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 10px;font-size:12.5px;color:var(--muted)}
 .legend span{display:flex;align-items:center;gap:5px}
@@ -125,7 +129,7 @@ footer a{color:inherit}
 <body>
 <div class="wrap intro">
   <h1>高雄市長選舉開票：各行政區藍綠對比</h1>
-  <p>115 年（2026）開票中的得票率，對照 111 年（2022）同一行政區的結果。另見 <a href="../">高雄市議員開票</a>。</p>
+  <p>115 年（2026）開票中的得票率，對照 111 年（2022）與 107 年（2018）同一行政區的結果。另見 <a href="../">高雄市議員開票</a>。</p>
 </div>
 
 <div class="bar-top">
@@ -152,8 +156,8 @@ footer a{color:inherit}
   <div class="legend" id="legend"></div>
   <section class="list" id="list"><p class="hint" style="padding:30px;text-align:center">正在載入資料</p></section>
   <footer>
-    <p>得票率以該行政區「已完成計票的投開票所」計算，開票初期會隨開出的投開票所而變動。藍＝中國國民黨推薦候選人，綠＝民主進步黨推薦候選人；「變化」是 2026 與 2022 綠減藍差距的改變，負數代表往藍移動。正式結果以中選會公告為準。</p>
-    <p>來源：<a href="https://vote.cec.gov.tw/2026-local/zh-TW/indexM.html" rel="noopener">中選會計票資訊網站</a>（2026）、<a href="https://db.cec.gov.tw/" rel="noopener">中選會選舉資料庫</a>（2022）。本頁約每 90 秒重新抓取。</p>
+    <p>得票率以該行政區「已完成計票的投開票所」計算，開票初期會隨開出的投開票所而變動。藍＝中國國民黨推薦候選人，綠＝民主進步黨推薦候選人；「變化」是 2026 與 2022 綠減藍差距的改變，負數代表往藍移動；小字是與 2018 相比的變化。2018 藍為韓國瑜、綠為陳其邁。正式結果以中選會公告為準。</p>
+    <p>來源：<a href="https://vote.cec.gov.tw/2026-local/zh-TW/indexM.html" rel="noopener">中選會計票資訊網站</a>（2026）、<a href="https://db.cec.gov.tw/" rel="noopener">中選會選舉資料庫</a>（2022、2018）。本頁約每 90 秒重新抓取。</p>
   </footer>
 </main>
 
@@ -175,12 +179,19 @@ window.__SNAPSHOT__ = {"source":"https://vote.cec.gov.tw/2026-local/zh-TW/indexM
     return getJSON('https://api.github.com/repos/' + REPO + '/contents/mayor.json?ref=data', { cache: 'no-cache', headers: { Accept: 'application/vnd.github.raw+json' } })
       .catch(function () { return getJSON('https://raw.githubusercontent.com/' + REPO + '/data/mayor.json?t=' + Date.now(), { cache: 'no-store' }); });
   }
+  // 107 年（2018）高雄市長各行政區：[韓國瑜(藍), 陳其邁(綠), 有效票]，來源中選會選舉資料庫
+  var N18 = { blue: '韓國瑜', green: '陳其邁' };
+  var Y18 = {"鹽埕區":[7633,7992,15809],"鼓山區":[45816,33547,80321],"左營區":[68255,40526,110105],"楠梓區":[59478,44288,105118],"三民區":[105406,91617,199667],"新興區":[16776,14237,31454],"前金區":[9120,7608,16942],"苓雅區":[57171,46041,104711],"前鎮區":[59572,52376,113402],"旗津區":[7993,9360,17572],"小港區":[47806,43464,92467],"鳳山區":[118466,88437,209523],"林園區":[20149,21847,42508],"大寮區":[35636,31773,68314],"大樹區":[12945,13493,26785],"大社區":[10378,10512,21229],"仁武區":[26659,24543,51864],"鳥松區":[14410,12806,27589],"岡山區":[32410,25829,58998],"橋頭區":[10888,13256,24497],"燕巢區":[9448,8871,18569],"田寮區":[2252,2768,5168],"阿蓮區":[8322,8958,17660],"路竹區":[16545,14407,31555],"湖內區":[9133,8903,18387],"茄萣區":[8662,9209,18150],"永安區":[4545,4478,9160],"彌陀區":[6756,5871,12802],"梓官區":[10509,11646,22452],"旗山區":[12379,10940,23651],"美濃區":[15478,9546,25335],"六龜區":[4084,3315,7522],"甲仙區":[2339,1483,3887],"杉林區":[4129,3076,7315],"內門區":[5446,4510,10120],"茂林區":[1281,107,1395],"桃源區":[2519,304,2846],"那瑪夏區":[1751,295,2058]};
+  var C18 = [892545, 742239, 1656907];
+  function y18(a, isCity) { var r = isCity ? C18 : Y18[a.name]; if (r) { a.b18 = r[0]; a.g18 = r[1]; a.t18 = r[2]; } return a; }
   function hhmmss(iso) { var t = new Date(iso); if (isNaN(t)) return ''; function p(n) { return (n < 10 ? '0' : '') + n; } return p(t.getHours()) + ':' + p(t.getMinutes()) + ':' + p(t.getSeconds()); }
 
-  // 一個區域的衍生數字：2026 / 2022 藍綠得票率、綠減藍差距、變化
+  // 一個區域的衍生數字：2026 / 2022 / 2018 藍綠得票率、綠減藍差距、變化
   function calc(a) {
     var k = pc(a.blue, a.total), d = pc(a.green, a.total), k0 = pc(a.b22, a.t22), d0 = pc(a.g22, a.t22);
-    return { k: k, d: d, k0: k0, d0: d0, m: d - k, m0: d0 - k0, sw: (d - k) - (d0 - k0), has: a.total > 0 };
+    var k8 = pc(a.b18, a.t18), d8 = pc(a.g18, a.t18);
+    return { k: k, d: d, k0: k0, d0: d0, k8: k8, d8: d8, m: d - k, m0: d0 - k0, m8: d8 - k8,
+      sw: (d - k) - (d0 - k0), sw8: (d - k) - (d8 - k8), has: a.total > 0, has8: a.t18 > 0 };
   }
   function split(k, d, none) {
     if (none) return '<div class="split none"></div>';
@@ -193,18 +204,23 @@ window.__SNAPSHOT__ = {"source":"https://vote.cec.gov.tw/2026-local/zh-TW/indexM
       ? '<div class="split lab"><i class="kb" style="width:' + x.k.toFixed(2) + '%">' + lb(a.blue, x.k) + '</i>' +
         '<i class="db" style="width:' + x.d.toFixed(2) + '%">' + lb(a.green, x.d) + '</i></div>'
       : split(0, 0, true);
-    return '<div class="mid">' + top + split(x.k0, x.d0).replace('class="split"', 'class="split old"') + '</div>';
+    return '<div class="mid">' + top + split(x.k0, x.d0).replace('class="split', 'class="split old') +
+      split(x.k8, x.d8, !x.has8).replace('class="split', 'class="split y18') + '</div>';
   }
-  // 左 2022、右 2026
+  // 左到右：2018、2022、2026
   function pair(x, label) {
-    return '<div class="pair"><div>' + (label ? '<div class="yr">2022</div>' : '') + split(x.k0, x.d0) + '</div>' +
+    return '<div class="pair"><div>' + (label ? '<div class="yr">2018</div>' : '') + split(x.k8, x.d8, !x.has8) + '</div>' +
+      '<div>' + (label ? '<div class="yr">2022</div>' : '') + split(x.k0, x.d0) + '</div>' +
       '<div>' + (label ? '<div class="yr">2026</div>' : '') + split(x.k, x.d, !x.has) + '</div></div>';
+  }
+  function pctCell(has, m, k, d) {
+    return '<div class="pct num">' + (has ? lead(m) + '<small>藍 ' + f1(k) + ' / 綠 ' + f1(d) + '</small>' : '—<small>無資料</small>') + '</div>';
   }
   function lead(m) { return m >= 0 ? '<span class="d">綠 +' + f1(m) + '</span>' : '<span class="k">藍 +' + f1(-m) + '</span>'; }
   function swingTxt(sw) { return Math.abs(sw) < 0.05 ? '持平' : sw < 0 ? '<span class="k">往藍 ' + f1(-sw) + '</span>' : '<span class="d">往綠 ' + f1(sw) + '</span>'; }
 
   function renderSummary(d) {
-    var c = d.city, x = calc(c), n = d.names || {}, prog = pc(c.done, c.stations);
+    var c = y18(d.city, true), x = calc(c), n = d.names || {}, prog = pc(c.done, c.stations);
     var h = '<div class="panel"><h2>全市開票進度</h2><div class="big num">' + f1(prog) + '%<small>　' + fmt(c.done) + ' / ' + fmt(c.stations) + ' 投開票所</small></div>' +
       '<div class="track"><i style="width:' + prog.toFixed(2) + '%"></i></div></div>';
     h += '<div class="panel"><h2>全市得票（2026 開票中）</h2><div class="duel">' +
@@ -212,9 +228,11 @@ window.__SNAPSHOT__ = {"source":"https://vote.cec.gov.tw/2026-local/zh-TW/indexM
       '<div class="vs">vs</div>' +
       '<div class="side r"><div class="who"><i style="background:var(--dpp)"></i>' + esc(n.green) + '</div><div class="pc num d">' + f1(x.d) + '%</div><div class="v num">' + fmt(c.green) + ' 票</div></div></div>' +
       '<div style="margin-top:10px">' + pair(x, true) + '</div>' +
-      '<p class="hint">2022：' + esc(n.blue22) + ' ' + f1(x.k0) + '%（' + fmt(c.b22) + ' 票）vs ' + esc(n.green22) + ' ' + f1(x.d0) + '%（' + fmt(c.g22) + ' 票）</p></div>';
+      '<p class="hint">2022：' + esc(n.blue22) + ' ' + f1(x.k0) + '%（' + fmt(c.b22) + ' 票）vs ' + esc(n.green22) + ' ' + f1(x.d0) + '%（' + fmt(c.g22) + ' 票）</p>' +
+      '<p class="hint">2018：' + N18.blue + ' ' + f1(x.k8) + '%（' + fmt(c.b18) + ' 票）vs ' + N18.green + ' ' + f1(x.d8) + '%（' + fmt(c.g18) + ' 票）</p></div>';
     h += '<div class="panel"><h2>藍綠差距</h2><div class="big num">' + (x.has ? lead(x.m) : '—') + '</div>' +
       '<p class="hint" style="font-size:13px">2022 為 ' + lead(x.m0) + '，' + (x.has ? '目前' + swingTxt(x.sw) + ' 個百分點' : '尚無票數') + '</p>' +
+      '<p class="hint" style="font-size:13px">2018 為 ' + lead(x.m8) + '，' + (x.has ? '目前' + swingTxt(x.sw8) + ' 個百分點' : '尚無票數') + '</p>' +
       '<p class="hint">' + countSwing(d.areas) + '</p></div>';
     $('summary').innerHTML = h;
   }
@@ -225,34 +243,39 @@ window.__SNAPSHOT__ = {"source":"https://vote.cec.gov.tw/2026-local/zh-TW/indexM
   }
 
   function renderList(d) {
-    var rows = d.areas.slice();
+    var rows = d.areas.map(function (a) { return y18(a); });
     if (S.sort === 'swing') rows.sort(function (a, b) { var x = calc(a), y = calc(b); return (x.has ? x.sw : 999) - (y.has ? y.sw : 999); });
     else if (S.sort === 'prog') rows.sort(function (a, b) { return pc(b.done, b.stations) - pc(a.done, a.stations); });
     else rows.sort(function (a, b) { return a.code - b.code; });
-    var h = '<div class="lhead"><span>行政區</span><span>藍綠得票率（粗：2026，細：2022）</span><span>2022</span><span>2026</span><span>變化</span></div>';
+    var h = '<div class="lhead"><span>行政區</span><span>藍綠得票率（粗：2026，中：2022，細：2018）</span><span>2018</span><span>2022</span><span>2026</span><span>變化</span></div>';
     rows.forEach(function (a) {
       var x = calc(a), p = Math.round(pc(a.done, a.stations)), open = !!S.open[a.code];
       h += '<button type="button" class="row" data-code="' + a.code + '" aria-expanded="' + open + '">' +
         '<div class="nm"><span class="chev" aria-hidden="true">▶</span>' + esc(a.name) + '<small class="num' + (a.stale ? ' stale' : '') + '">' + (a.stale ? '未更新 ' : '已開 ') + p + '%</small></div>' +
         stack(x, a) +
+        pctCell(x.has8, x.m8, x.k8, x.d8) +
         '<div class="pct num">' + lead(x.m0) + '<small>藍 ' + f1(x.k0) + ' / 綠 ' + f1(x.d0) + '</small></div>' +
         '<div class="pct num">' + (x.has ? lead(x.m) : '—') + '<small>' + (x.has ? '藍 ' + f1(x.k) + ' / 綠 ' + f1(x.d) : '尚未開出') + '</small></div>' +
-        '<div class="sw num">' + (x.has ? swingTxt(x.sw) : '—') + '<small>' + fmt(a.blue) + ' : ' + fmt(a.green) + '</small></div></button>';
+        '<div class="sw num">' + (x.has ? swingTxt(x.sw) : '—') + '<small>' + (x.has && x.has8 ? '較 2018 ' + swingTxt(x.sw8).replace(/<[^>]+>/g, '') : '') + '</small></div></button>';
       if (open) h += renderLis(a.code);
     });
     $('list').innerHTML = h;
   }
 
   // 展開到里：2026 中選會開票夜只公布到行政區，里別先列 2022
-  var LI = null, liLoading = false;
+  var LI = null, LI18 = null, liLoading = false;
   function renderLis(code) {
     if (!LI) return '<div class="lis"><p class="note">' + (liLoading ? '正在載入里別資料…' : '里別資料載入失敗，請再點一次。') + '</p></div>';
-    var list = (LI[String(code)] || []).slice();
+    var list = (LI[String(code)] || []).slice(), old = {};
+    ((LI18 && LI18[String(code)]) || []).forEach(function (r) { old[r[0]] = r; });
     if (S.sort === 'swing') list.sort(function (a, b) { return (b[2] - b[1]) / (b[3] || 1) - (a[2] - a[1]) / (a[3] || 1); });
-    var h = '<div class="lis"><p class="note">中選會開票夜只公布到行政區，2026 里別得票要等選後公布；先列出 2022 各里結果（共 ' + list.length + ' 里）。</p>';
+    var h = '<div class="lis"><p class="note">中選會開票夜只公布到行政區，2026 里別得票要等選後公布；先列出 2022、2018 各里結果（共 ' + list.length + ' 里，2018 以同名里對照）。</p>';
     list.forEach(function (r) {
-      var x = { k0: pc(r[1], r[3]), d0: pc(r[2], r[3]), has: false };
+      var o = old[r[0]];
+      var x = { k0: pc(r[1], r[3]), d0: pc(r[2], r[3]), has: false, has8: !!o };
+      if (o) { x.k8 = pc(o[1], o[3]); x.d8 = pc(o[2], o[3]); }
       h += '<div class="li"><div class="nm">' + esc(r[0]) + '</div>' + stack(x) +
+        pctCell(x.has8, x.d8 - x.k8, x.k8, x.d8) +
         '<div class="pct num">' + lead(x.d0 - x.k0) + '<small>藍 ' + f1(x.k0) + ' / 綠 ' + f1(x.d0) + '</small></div>' +
         '<div class="pct num">—<small>尚未公布</small></div><div class="sw num">—<small class="num">' + fmt(r[3]) + ' 票</small></div></div>';
     });
@@ -261,7 +284,10 @@ window.__SNAPSHOT__ = {"source":"https://vote.cec.gov.tw/2026-local/zh-TW/indexM
   function loadLi() {
     if (LI || liLoading) return;
     liLoading = true;
-    getJSON('li2022.json', {}).then(function (d) { LI = d; }).catch(function () {}).then(function () { liLoading = false; render(); });
+    Promise.all([
+      getJSON('li2022.json', {}),
+      getJSON('li2018.json', {}).catch(function () { return null; })
+    ]).then(function (r) { LI = r[0]; LI18 = r[1]; }).catch(function () {}).then(function () { liLoading = false; render(); });
   }
   $('list').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button.row') : null; if (!b) return;
